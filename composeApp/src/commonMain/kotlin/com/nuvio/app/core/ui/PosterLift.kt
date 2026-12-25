@@ -3,6 +3,7 @@ package com.nuvio.app.core.ui
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.RememberObserver
 import androidx.compose.runtime.getValue
@@ -21,7 +22,10 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalGraphicsContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
+import com.nuvio.app.core.ui.kino.kinoHandCursor
+import com.nuvio.app.core.ui.kino.kinoPosterStates
 
 internal val LocalPosterClickAnchor = staticCompositionLocalOf<((PosterZoomAnchor) -> Unit)?> { null }
 
@@ -75,7 +79,9 @@ internal fun Modifier.posterCardClickable(
     val graphicsContext = LocalGraphicsContext.current
     val source = remember(graphicsContext, zoomImageUrl) { PosterLiftSource(graphicsContext) }
     val onPosterClickAnchor = LocalPosterClickAnchor.current
+    val interactionSource = if (isDesktopPlatform) remember { MutableInteractionSource() } else null
     val posterModifier = Modifier
+        .kinoPosterStates(interactionSource, zoomCornerRadius) { !source.isLifted }
         .drawWithContent {
             source.layer.record { this@drawWithContent.drawContent() }
             if (!source.isLifted) drawLayer(source.layer)
@@ -104,9 +110,11 @@ internal fun Modifier.posterCardClickable(
         }
     }
     return posterModifier
+        .kinoHandCursor()
         .combinedClickable(
-            interactionSource = null,
-            indication = if (onPosterClickAnchor == null) LocalIndication.current else null,
+            interactionSource = interactionSource,
+            indication = if (onPosterClickAnchor == null && !isDesktopPlatform) LocalIndication.current else null,
+            role = if (isDesktopPlatform) Role.Button else null,
             onClick = {
                 if (onClick != null) {
                     source.bounds?.let { bounds ->

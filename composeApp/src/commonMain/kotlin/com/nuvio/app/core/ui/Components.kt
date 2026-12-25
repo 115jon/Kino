@@ -70,6 +70,8 @@ import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import com.nuvio.app.core.ui.kino.kinoPrimaryButtonSize
+import com.nuvio.app.core.ui.kino.kinoRoundAction
 import com.nuvio.app.navigation.LocalNativeNavigationBarHidden
 import com.nuvio.app.navigation.LocalUseNativeNavigation
 
@@ -292,9 +294,7 @@ fun NuvioBackButton(
     Box(
         modifier = modifier
             .size(buttonSize)
-            .clip(shape)
-            .background(containerColor)
-            .clickable(onClick = onClick),
+            .kinoRoundAction(shape, buttonSize, containerColor, onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -316,9 +316,7 @@ fun NuvioPrimaryButton(
     val tokens = MaterialTheme.nuvio
     Button(
         onClick = onClick,
-        modifier = modifier
-            .fillMaxWidth()
-            .height(NuvioTokens.Space.s48 + NuvioTokens.Space.s4),
+        modifier = modifier.kinoPrimaryButtonSize(),
         enabled = enabled,
         shape = tokens.shapes.button,
         colors = ButtonDefaults.buttonColors(

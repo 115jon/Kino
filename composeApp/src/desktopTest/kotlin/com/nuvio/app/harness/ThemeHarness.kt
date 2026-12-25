@@ -1,5 +1,6 @@
 package com.nuvio.app.harness
 
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -13,6 +14,7 @@ import com.nuvio.app.DesktopWindowChrome
 import com.nuvio.app.core.ui.AppTheme
 import com.nuvio.app.core.ui.NuvioTheme
 import com.nuvio.app.core.ui.ThemeMode
+import com.nuvio.app.core.ui.installKinoInputModality
 import com.nuvio.app.features.addons.AddonRepository
 import com.nuvio.app.features.player.PlayerLaunch
 import com.nuvio.app.features.player.PlayerLaunchStore
@@ -69,6 +71,10 @@ fun main() {
             title = "Kino",
             state = rememberWindowState(width = 1280.dp, height = 800.dp),
         ) {
+            DisposableEffect(Unit) {
+                val inputModality = installKinoInputModality()
+                onDispose(inputModality::close)
+            }
             LaunchedEffect(Unit) {
                 System.getProperty("kino.theme.preset")?.let { ThemeSettingsRepository.setTheme(AppTheme.valueOf(it)) }
             }

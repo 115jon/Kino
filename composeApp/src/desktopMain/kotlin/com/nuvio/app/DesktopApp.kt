@@ -4,6 +4,7 @@ import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
@@ -12,6 +13,9 @@ import co.touchlab.kermit.Logger
 import com.nuvio.app.core.diagnostics.CrashReporter
 import com.nuvio.app.core.diagnostics.DesktopRendererInfo
 import com.nuvio.app.core.logging.initializeDesktopAppLogging
+import com.nuvio.app.core.ui.installKinoInputModality
+import com.nuvio.app.core.ui.kino.LocalKinoReducedMotion
+import com.nuvio.app.core.ui.systemReducedMotion
 import com.nuvio.app.features.player.prewarmDesktopPlaybackBackend
 import com.nuvio.app.features.player.compose.configureWindowsComposeVideoRenderApi
 import com.nuvio.app.features.player.compose.configureWindowsVideoSurfaceSelection
@@ -118,11 +122,13 @@ fun main() {
                     }
                     val vrrCompatibility = installWindowsVrrCompatibility(window)
                     val compositorClockPacing = installWindowsCompositorClockPacing(window)
+                    val inputModality = installKinoInputModality()
                     window.minimumSize = Dimension(960, 640)
                     onDispose {
                         activationSubscription.close()
                         vrrCompatibility?.close()
                         compositorClockPacing?.close()
+                        inputModality.close()
                     }
                 }
 
@@ -135,7 +141,11 @@ fun main() {
                     DesktopRendererInfo.capture(window)
                 }
 
-                CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides DesktopMinimumInteractiveSize) {
+                val reducedMotion = remember { systemReducedMotion() }
+                CompositionLocalProvider(
+                    LocalMinimumInteractiveComponentSize provides DesktopMinimumInteractiveSize,
+                    LocalKinoReducedMotion provides reducedMotion,
+                ) {
                     App()
                 }
             }

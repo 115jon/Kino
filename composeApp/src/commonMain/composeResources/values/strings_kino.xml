@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_hero_position">%1$d of %2$d</string>
+    <string name="home_hero_previous">Previous title</string>
+    <string name="home_hero_next">Next title</string>
+</resources>

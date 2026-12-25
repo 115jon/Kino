@@ -19,6 +19,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
+import com.nuvio.app.core.ui.kino.KinoInteractionProvider
+import com.nuvio.app.core.ui.kino.withKinoGaps
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.jetbrains_sans_bold
 import nuvio.composeapp.generated.resources.jetbrains_sans_regular
@@ -189,7 +191,7 @@ private val NuvioTypeTokens: NuvioTypeScale
     )
 
 private val NuvioRippleConfiguration = RippleConfiguration(
-    color = Color.Black,
+    color = Color.Unspecified,
 )
 
 @Composable
@@ -222,9 +224,11 @@ fun NuvioTheme(
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = NuvioTypography,
+            typography = NuvioTypography.withKinoGaps(JetBrainsSans),
         ) {
-            SkeletonAnimationProvider(content = content)
+            KinoInteractionProvider {
+                SkeletonAnimationProvider(content = content)
+            }
         }
     }
 }

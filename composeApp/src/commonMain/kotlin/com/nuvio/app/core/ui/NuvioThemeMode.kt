@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import com.nuvio.app.core.ui.kino.withReadableAccents
 
 @Immutable
 internal data class NuvioThemeSource(
@@ -32,7 +33,7 @@ internal fun resolveNuvioPalette(
     darkTheme: Boolean,
 ): ThemeColorPalette {
     val palette = ThemeColors.getColorPalette(appTheme, customThemeColors)
-    return if (darkTheme) palette else palette.toLightPalette()
+    return if (darkTheme) palette.withReadableAccents() else palette.toLightPalette()
 }
 
 fun nuvioChromeColors(
