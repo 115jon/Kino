@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -87,7 +88,7 @@ internal fun DesktopAppNavigationRail(
                     onClick = { onTabSelected(AppScreenTab.Settings) },
                     onProfileSelected = onProfileSelected,
                     onAddProfileRequested = onAddProfileRequested,
-                    modifier = Modifier.size(28.dp),
+                    modifier = Modifier.focusProperties { canFocus = false }.size(28.dp),
                     expandOnClick = true,
                 )
             }

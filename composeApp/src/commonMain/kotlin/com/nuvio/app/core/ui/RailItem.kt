@@ -31,6 +31,7 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import com.nuvio.app.core.ui.kino.KinoInputModality
 
 @Immutable
 data class NuvioRailItemState(
@@ -100,7 +101,7 @@ fun NuvioRailItem(
         label = "railItemContainer",
     )
     val focusColor by animateColorAsState(
-        targetValue = if (focused) tokens.colors.focusRing else Color.Transparent,
+        targetValue = if (focused && (KinoInputModality.keyboard || !isDesktopPlatform)) tokens.colors.focusRing else Color.Transparent,
         animationSpec = tween(durationMillis = tokens.motion.fastMillis),
         label = "railItemFocus",
     )

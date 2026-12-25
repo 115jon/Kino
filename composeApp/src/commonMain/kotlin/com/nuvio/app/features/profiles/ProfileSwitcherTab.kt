@@ -766,6 +766,7 @@ fun ActiveProfileMiniAvatar(
             imageVector = Icons.Rounded.Person,
             contentDescription = stringResource(Res.string.compose_nav_profile),
             modifier = Modifier.size(size.dp),
+            tint = tokens.colors.textMuted,
         )
         return
     }
