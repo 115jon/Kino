@@ -449,7 +449,6 @@ internal fun settingsSearchEntries(
         pageLabel = advancedPage,
         section = stringResource(Res.string.settings_advanced_section_diagnostics),
         category = advancedCategory,
-        icon = Icons.Rounded.Tune,
     )
     addRow(
         page = SettingsPage.Advanced,
