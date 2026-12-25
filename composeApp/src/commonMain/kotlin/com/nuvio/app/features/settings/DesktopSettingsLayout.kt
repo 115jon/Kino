@@ -50,7 +50,7 @@ import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.compose_settings_category_about
 import nuvio.composeapp.generated.resources.compose_settings_page_account
 import nuvio.composeapp.generated.resources.compose_settings_page_advanced
-import nuvio.composeapp.generated.resources.compose_settings_page_appearance
+import nuvio.composeapp.generated.resources.settings_appearance_title
 import nuvio.composeapp.generated.resources.compose_settings_page_content_discovery
 import nuvio.composeapp.generated.resources.compose_settings_page_integrations
 import nuvio.composeapp.generated.resources.compose_settings_page_layout
@@ -75,7 +75,7 @@ private enum class DesktopSettingsEntry(
     val page: SettingsPage,
 ) {
     Account(Res.string.compose_settings_page_account, Icons.Rounded.AccountCircle, SettingsPage.Account),
-    Appearance(Res.string.compose_settings_page_appearance, Icons.Rounded.Palette, SettingsPage.Appearance),
+    Appearance(Res.string.settings_appearance_title, Icons.Rounded.Palette, SettingsPage.Appearance),
     Layout(Res.string.compose_settings_page_layout, Icons.Rounded.GridView, SettingsPage.Layout),
     ContentDiscovery(Res.string.compose_settings_page_content_discovery, Icons.Rounded.Extension, SettingsPage.ContentDiscovery),
     Playback(Res.string.compose_settings_page_playback, Icons.Rounded.PlayArrow, SettingsPage.Playback),
