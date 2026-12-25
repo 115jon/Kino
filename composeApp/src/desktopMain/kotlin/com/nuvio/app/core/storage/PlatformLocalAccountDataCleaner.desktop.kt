@@ -29,6 +29,23 @@ internal actual object PlatformLocalAccountDataCleaner {
         "nuvio_downloads",
         "nuvio_tmdb_settings",
         "nuvio_season_view_mode",
+        "nuvio_auth",
+        "nuvio_avatar_cache",
+        "nuvio_calendar",
+        "nuvio_collection_mobile_settings",
+        "nuvio_debrid_settings",
+        "nuvio_discover_selection",
+        "nuvio_library_display_settings",
+        "nuvio_mdblist_auth",
+        "nuvio_mdblist_sync",
+        "nuvio_member_access",
+        "nuvio_profile_pin_cache",
+        "nuvio_simkl_auth",
+        "nuvio_simkl_sync",
+        "nuvio_stream_badge_settings",
+        "nuvio_trakt_episode_mappings",
+        "nuvio_trakt_settings",
+        "nuvio_trakt_sync",
     )
 
     actual fun wipe() {
