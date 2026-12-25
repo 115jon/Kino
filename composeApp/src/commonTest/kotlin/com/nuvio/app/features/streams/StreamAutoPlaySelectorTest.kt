@@ -2,6 +2,7 @@ package com.nuvio.app.features.streams
 
 import com.nuvio.app.features.usenet.BUILT_IN_USENET_GROUP_ID
 import com.nuvio.app.features.usenet.BUILT_IN_USENET_GROUP_NAME
+import com.nuvio.app.features.usenet.UsenetRepository
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -31,8 +32,12 @@ class StreamAutoPlaySelectorTest {
                 selectedPlugins = setOf("Some plugin"),
             )
 
-        assertEquals(usenet, select(setOf(BUILT_IN_USENET_GROUP_NAME)))
-        assertEquals(usenet, select(emptySet(), StreamAutoPlaySource.INSTALLED_ADDONS_ONLY))
+        val usenetSupported = UsenetRepository.isSupported
+        assertEquals(usenet.takeIf { usenetSupported }, select(setOf(BUILT_IN_USENET_GROUP_NAME)))
+        assertEquals(
+            if (usenetSupported) usenet else addon,
+            select(emptySet(), StreamAutoPlaySource.INSTALLED_ADDONS_ONLY),
+        )
         assertEquals(addon, select(setOf("AddonA")))
     }
 

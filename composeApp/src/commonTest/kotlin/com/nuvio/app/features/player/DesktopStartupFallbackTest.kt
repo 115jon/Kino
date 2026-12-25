@@ -204,7 +204,10 @@ class DesktopStartupFallbackTest {
         val external = candidateStream("external", "https://example.com/external")
             .copy(url = null, externalUrl = "https://external.example/watch")
 
-        val candidates = startupFallbackCandidates(listOf(first, duplicate, unsupported, external, second))
+        val candidates = startupFallbackCandidates(
+            streams = listOf(first, duplicate, unsupported, external, second),
+            supported = true,
+        )
 
         assertEquals(
             listOf("https://example.com/first", "http://example.com/second"),
@@ -217,7 +220,7 @@ class DesktopStartupFallbackTest {
         val first = candidateStream("first", "https://example.com/video")
         val second = first.copy(name = "second")
 
-        val identities = startupFallbackCandidates(listOf(first, second)).map { it.identityKey }
+        val identities = startupFallbackCandidates(listOf(first, second), supported = true).map { it.identityKey }
 
         assertEquals(2, identities.size)
         assertNotEquals(identities[0], identities[1])

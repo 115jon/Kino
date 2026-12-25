@@ -298,8 +298,11 @@ internal fun PlayerScreenRuntime.denyStartupFallback() {
     errorMessage = null
 }
 
-internal fun startupFallbackCandidates(streams: List<StreamItem>): List<StartupFallbackCandidate> {
-    if (!supportsValidatedStartupFallback) return emptyList()
+internal fun startupFallbackCandidates(
+    streams: List<StreamItem>,
+    supported: Boolean = supportsValidatedStartupFallback,
+): List<StartupFallbackCandidate> {
+    if (!supported) return emptyList()
     val seen = mutableSetOf<String>()
     return streams.mapNotNull { stream ->
         if (stream.shouldOpenExternally) return@mapNotNull null
