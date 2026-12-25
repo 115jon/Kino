@@ -30,16 +30,20 @@ internal actual object ThemeSettingsStorage {
     private const val liquidGlassNativeTabBarEnabledKey = "liquid_glass_native_tab_bar_enabled"
     private const val selectedAppLanguageKey = "selected_app_language"
     private const val navBarStyleKey = "nav_bar_style"
+    private const val customThemeColorsKey = "custom_theme_colors"
+    private const val navBarGlowEnabledKey = "nav_bar_glow_enabled"
     private val profileScopedSyncKeys = listOf(
         selectedThemeKey,
         amoledEnabledKey,
         liquidGlassNativeTabBarEnabledKey,
         navBarStyleKey,
+        customThemeColorsKey,
+        navBarGlowEnabledKey,
     )
     private val globalSyncKeys = listOf(selectedAppLanguageKey)
 
-    actual fun loadSelectedTheme(): String? =
-        DesktopPreferences.getString(preferencesName, ProfileScopedKey.of(selectedThemeKey))
+    actual fun loadSelectedTheme(profileId: Int): String? =
+        DesktopPreferences.getString(preferencesName, ProfileScopedKey.of(selectedThemeKey, profileId))
 
     actual fun saveSelectedTheme(themeName: String) {
         DesktopPreferences.putString(preferencesName, ProfileScopedKey.of(selectedThemeKey), themeName)
@@ -59,18 +63,18 @@ internal actual object ThemeSettingsStorage {
         DesktopPreferences.putBoolean(preferencesName, ProfileScopedKey.of(liquidGlassNativeTabBarEnabledKey), enabled)
     }
 
-    actual fun loadCustomThemeColors(): String? =
-        DesktopPreferences.getString(preferencesName, ProfileScopedKey.of("custom_theme_colors"))
+    actual fun loadCustomThemeColors(profileId: Int): String? =
+        DesktopPreferences.getString(preferencesName, ProfileScopedKey.of(customThemeColorsKey, profileId))
 
     actual fun saveCustomThemeColors(colors: String) {
-        DesktopPreferences.putString(preferencesName, ProfileScopedKey.of("custom_theme_colors"), colors)
+        DesktopPreferences.putString(preferencesName, ProfileScopedKey.of(customThemeColorsKey), colors)
     }
 
     actual fun loadNavBarGlowEnabled(): Boolean? =
-        DesktopPreferences.getBoolean(preferencesName, ProfileScopedKey.of("nav_bar_glow_enabled"))
+        DesktopPreferences.getBoolean(preferencesName, ProfileScopedKey.of(navBarGlowEnabledKey))
 
     actual fun saveNavBarGlowEnabled(enabled: Boolean) {
-        DesktopPreferences.putBoolean(preferencesName, ProfileScopedKey.of("nav_bar_glow_enabled"), enabled)
+        DesktopPreferences.putBoolean(preferencesName, ProfileScopedKey.of(navBarGlowEnabledKey), enabled)
     }
 
     actual fun loadSelectedAppLanguage(): String? {
@@ -113,6 +117,8 @@ internal actual object ThemeSettingsStorage {
         loadLiquidGlassNativeTabBarEnabled()?.let { put(liquidGlassNativeTabBarEnabledKey, encodeSyncBoolean(it)) }
         loadSelectedAppLanguage()?.let { put(selectedAppLanguageKey, encodeSyncString(it)) }
         loadNavBarStyle()?.let { put(navBarStyleKey, encodeSyncString(it)) }
+        loadCustomThemeColors()?.let { put(customThemeColorsKey, encodeSyncString(it)) }
+        loadNavBarGlowEnabled()?.let { put(navBarGlowEnabledKey, encodeSyncBoolean(it)) }
     }
 
     actual fun replaceFromSyncPayload(payload: JsonObject) {
@@ -126,6 +132,8 @@ internal actual object ThemeSettingsStorage {
         payload.decodeSyncBoolean(liquidGlassNativeTabBarEnabledKey)?.let(::saveLiquidGlassNativeTabBarEnabled)
         payload.decodeSyncString(selectedAppLanguageKey)?.let(::saveSelectedAppLanguage)
         payload.decodeSyncString(navBarStyleKey)?.let(::saveNavBarStyle)
+        payload.decodeSyncString(customThemeColorsKey)?.let(::saveCustomThemeColors)
+        payload.decodeSyncBoolean(navBarGlowEnabledKey)?.let(::saveNavBarGlowEnabled)
         applySelectedAppLanguage(loadSelectedAppLanguage() ?: AppLanguage.ENGLISH.code)
     }
 }
