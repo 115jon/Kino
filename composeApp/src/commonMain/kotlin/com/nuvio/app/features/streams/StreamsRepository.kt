@@ -639,6 +639,3 @@ object StreamsRepository {
         _uiState.update { it.copy(showDirectAutoPlayOverlay = visible, overlayMessage = message) }
     }
 }
-
-private const val STREAM_PROVIDER_TIMEOUT_MS = 60_000L
-

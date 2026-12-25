@@ -344,6 +344,9 @@ object AddonRepository {
             }
 
             context.ensureActive()
+            result
+                .onSuccess { log.i { "refreshAddon() — loaded id=${it.id} catalogs=${it.catalogs.size} resources=${it.resources.size}" } }
+                .onFailure { log.w(it) { "refreshAddon() — FAILED manifest" } }
             _uiState.update { current ->
                 if (!activeRefreshJobs.isCurrent(manifestUrl, job)) return@update current
                 current.copy(

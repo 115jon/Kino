@@ -29,6 +29,8 @@ import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.streams_failed_to_load_scraper
 import org.jetbrains.compose.resources.getString
 
+private const val STREAM_PROVIDER_TIMEOUT_MS = 60_000L
+
 /** One source search: the same title, episode and source setup for the same profile. */
 internal data class StreamSearchKey(
     val profileId: Int,
@@ -245,8 +247,8 @@ private fun CoroutineScope.launchStreamSearchTasks(
                 type = targets.type,
                 id = targets.videoId,
             )
-            log.d { "Fetching streams from: $url" }
-            val group = runCatchingUnlessCancelled {
+            log.d { "Fetching streams from addon=${addon.addonId} type=${targets.type} id=${targets.videoId}" }
+            val group = runCatchingUnlessCancelledWithTimeout(STREAM_PROVIDER_TIMEOUT_MS) {
                 val payload = fetchAddonResponseText(url = url, forceRefresh = forceRefresh)
                 StreamParser.parse(
                     payload = payload,
