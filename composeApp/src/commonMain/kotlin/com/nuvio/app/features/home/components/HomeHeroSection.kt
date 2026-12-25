@@ -28,7 +28,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -57,8 +56,10 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import co.touchlab.kermit.Logger
 import com.nuvio.app.core.ui.TitleLogoImage
+import com.nuvio.app.core.ui.focusedAlignment
+import com.nuvio.app.core.ui.rememberBackdropFocusState
+import com.nuvio.app.core.ui.revealAlpha
 import com.nuvio.app.core.ui.heroStretchHeight
-import com.nuvio.app.core.ui.LocalVerticalBarPadding
 import com.nuvio.app.core.ui.ScreenActivityEffect
 import com.nuvio.app.core.ui.heroStretchZoom
 import com.nuvio.app.core.ui.centeredVerticalBarPadding
@@ -109,6 +110,7 @@ fun HomeHeroSection(
     stretchPx: () -> Float = { 0f },
     showImdbRating: Boolean = true,
     showMdbListRatings: Boolean = false,
+    ratingOrder: List<String> = emptyList(),
     onItemClick: ((MetaPreview) -> Unit)? = null,
 ) {
     if (items.isEmpty()) return
@@ -216,7 +218,14 @@ fun HomeHeroSection(
             }
 
             Box(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clickable(
+                        enabled = onItemClick != null,
+                        onClickLabel = stringResource(Res.string.home_view_details),
+                    ) {
+                        onItemClick?.invoke(currentItem)
+                    },
             ) {
                 Box(
                     modifier = Modifier
@@ -225,27 +234,35 @@ fun HomeHeroSection(
                         .heroStretchZoom(stretchPx),
                 ) {
                     visiblePages.forEach { layer ->
-                        val item = items[layer.itemIndex]
-                        AsyncImage(
-                            model = item.banner ?: item.poster,
-                            contentDescription = item.name,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .graphicsLayer {
-                                    val offset = scrollOffsetPx
-                                    val scrollScale = heroBackgroundScrollScale(offset)
-                                    alpha = layer.visibility
-                                    translationX = -layer.offset * heroWidthPx * HERO_BACKGROUND_PARALLAX
-                                    translationY = heroBackgroundScrollTranslationY(offset)
-                                    scaleX = HERO_BACKGROUND_SCALE * scrollScale
-                                    scaleY = HERO_BACKGROUND_SCALE * scrollScale
+                        key(layer.itemIndex) {
+                            val layerImageUrl = items[layer.itemIndex].banner ?: items[layer.itemIndex].poster
+                            val backdropFocus = rememberBackdropFocusState(layerImageUrl)
+                            AsyncImage(
+                                model = layerImageUrl,
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .graphicsLayer {
+                                        val offset = scrollOffsetPx
+                                        val scrollScale = heroBackgroundScrollScale(offset)
+                                        alpha = layer.visibility * backdropFocus.revealAlpha
+                                        translationX = -layer.offset * heroWidthPx * HERO_BACKGROUND_PARALLAX
+                                        translationY = heroBackgroundScrollTranslationY(offset)
+                                        scaleX = HERO_BACKGROUND_SCALE * scrollScale
+                                        scaleY = HERO_BACKGROUND_SCALE * scrollScale
+                                    },
+                                alignment = backdropFocus.focusedAlignment(
+                                    if (layout.isTablet) Alignment.TopCenter else Alignment.Center,
+                                ),
+                                contentScale = ContentScale.Crop,
+                                onSuccess = { state -> backdropFocus.onImageLoaded(state.result.image) },
+                                onError = {
+                                    val item = items[layer.itemIndex]
+                                    homeHeroLog.w { "Hero artwork failed for ${item.type}:${item.id}" }
+                                    backdropFocus.onImageFailed()
                                 },
-                            alignment = if (layout.isTablet) Alignment.TopCenter else Alignment.Center,
-                            contentScale = ContentScale.Crop,
-                            onError = {
-                                homeHeroLog.w { "Hero artwork failed for ${item.type}:${item.id}" }
-                            },
-                        )
+                            )
+                        }
                     }
                 }
 
@@ -313,30 +330,10 @@ fun HomeHeroSection(
                                         layout = layout,
                                         showImdbRating = showImdbRating,
                                         showMdbListRatings = showMdbListRatings,
-                                        onItemClick = onItemClick,
+                                        ratingOrder = ratingOrder,
                                     )
                                 }
                             }
-                        }
-                    }
-
-                    if (!layout.isTablet) {
-                        Spacer(modifier = Modifier.height(14.dp))
-                        Surface(
-                            modifier = Modifier
-                                .clickable(enabled = onItemClick != null) {
-                                    onItemClick?.invoke(currentItem)
-                                },
-                            color = MaterialTheme.colorScheme.onBackground,
-                            contentColor = MaterialTheme.colorScheme.background,
-                            shape = RoundedCornerShape(40.dp),
-                        ) {
-                            Text(
-                                text = stringResource(Res.string.home_view_details),
-                                modifier = Modifier.padding(horizontal = 28.dp, vertical = 12.dp),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                            )
                         }
                     }
 
@@ -426,7 +423,7 @@ private fun HeroContentBlock(
     layout: HomeHeroLayout,
     showImdbRating: Boolean,
     showMdbListRatings: Boolean,
-    onItemClick: ((MetaPreview) -> Unit)?,
+    ratingOrder: List<String>,
 ) {
     var logoLoadError by remember(item.type, item.id, item.logo) {
         mutableStateOf(false)
@@ -445,10 +442,7 @@ private fun HeroContentBlock(
                 contentDescription = item.name,
                 modifier = Modifier
                     .fillMaxWidth(layout.logoWidthFraction)
-                    .aspectRatio(2.6f)
-                    .clickable(enabled = onItemClick != null) {
-                        onItemClick?.invoke(item)
-                    },
+                    .aspectRatio(2.6f),
                 alignment = if (layout.isTablet) Alignment.CenterStart else Alignment.Center,
                 contentScale = ContentScale.Fit,
                 onError = { logoLoadError = true },
@@ -456,11 +450,7 @@ private fun HeroContentBlock(
         } else {
             Text(
                 text = item.name,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(enabled = onItemClick != null) {
-                        onItemClick?.invoke(item)
-                    },
+                modifier = Modifier.fillMaxWidth(),
                 style = if (layout.isTablet) {
                     MaterialTheme.typography.displaySmall
                 } else {
@@ -480,6 +470,7 @@ private fun HeroContentBlock(
             isTablet = layout.isTablet,
             showImdbRating = showImdbRating,
             showMdbListRatings = showMdbListRatings,
+            ratingOrder = ratingOrder,
         )
     }
 }

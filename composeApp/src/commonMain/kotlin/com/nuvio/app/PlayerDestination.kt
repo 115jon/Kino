@@ -24,7 +24,7 @@ internal fun PlayerDestination(
     externalPlayerId: String?,
     externalPlayerNotConfiguredText: String,
     externalPlayerFailedText: String,
-    onExternalPlayerLaunch: (PlayerLaunch) -> Unit,
+    onExternalPlayerLaunch: (PlayerLaunch, Double?) -> Unit,
     launchExternalPlayer: (ExternalPlayerIntentResult.Success) -> Boolean,
     openExternalStreamUrl: (String) -> Boolean,
     onOpenPartyMedia: (PartyMedia) -> Unit,
@@ -75,9 +75,12 @@ internal fun PlayerDestination(
         initialPositionMs = launch.initialPositionMs,
         initialProgressFraction = launch.initialProgressFraction,
         contentLanguage = launch.contentLanguage,
+        subtitleExtras = launch.subtitleExtras,
         launchId = route.launchId,
         sourceFilename = launch.sourceFilename,
         stream = launch.stream,
+        sourceFromLinkCache = launch.sourceFromLinkCache,
+        sourceAutoSelected = launch.sourceAutoSelected,
         onBack = onBack,
         onOpenInExternalPlayer = { request ->
             val playerLaunch = PlayerLaunch(
@@ -103,8 +106,9 @@ internal fun PlayerDestination(
                 parentMetaId = launch.parentMetaId,
                 parentMetaType = launch.parentMetaType,
                 initialPositionMs = request.resumePositionMs,
+                subtitleExtras = launch.subtitleExtras,
             )
-            onExternalPlayerLaunch(playerLaunch)
+            onExternalPlayerLaunch(playerLaunch, request.contentEndSeconds)
             val intentResult = ExternalPlayerPlatform.buildIntent(
                 request = request,
                 playerId = externalPlayerId,

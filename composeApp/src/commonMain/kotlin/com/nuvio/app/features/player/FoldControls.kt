@@ -3,6 +3,7 @@ package com.nuvio.app.features.player
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -121,9 +122,12 @@ internal fun FoldControls(
     onScrubChange: (Long) -> Unit,
     onScrubFinished: (Long) -> Unit,
     onSubtitleClick: () -> Unit,
+    onSubtitleLongClick: () -> Unit,
     onAudioClick: () -> Unit,
     onSourcesClick: (() -> Unit)?,
     onEpisodesClick: (() -> Unit)?,
+    onChaptersClick: (() -> Unit)?,
+    chapters: List<PlayerChapter>,
     onSpeedClick: () -> Unit,
     onResizeModeClick: () -> Unit,
     onVideoSettingsClick: (() -> Unit)?,
@@ -150,6 +154,7 @@ internal fun FoldControls(
         onAudioClick = onAudioClick,
         onSourcesClick = onSourcesClick,
         onEpisodesClick = onEpisodesClick,
+        onChaptersClick = onChaptersClick,
         onNextEpisodeClick = null,
         onSpeedClick = onSpeedClick,
         onResizeModeClick = onResizeModeClick,
@@ -157,6 +162,7 @@ internal fun FoldControls(
         onOpenInExternalPlayer = onOpenInExternalPlayer,
         onStreamInfoClick = onStreamInfoClick,
         onSubmitIntroClick = onSubmitIntroClick,
+        onSubtitleLongClick = onSubtitleLongClick,
     ) + listOfNotNull(
         onSwitchEngineClick?.let {
             PlayerControlAction(
@@ -250,7 +256,7 @@ internal fun FoldControls(
             Tile(
                 onClick = interact(onTogglePlayback),
                 modifier = Modifier.weight(1.4f).fillMaxHeight(),
-                background = MaterialTheme.themePalette.accentBrush(),
+                accentFill = MaterialTheme.themePalette.accentBrush(),
             ) {
                 if (playbackSnapshot.isLoading) {
                     NuvioLoadingIndicator(color = Color.White, modifier = Modifier.size(NuvioTokens.Icon.xxl))
@@ -291,7 +297,9 @@ internal fun FoldControls(
                 if (badges.isNotEmpty()) {
                     PlayerBadges(badges = badges, modifier = Modifier.padding(bottom = 10.dp))
                 }
+                PlayerChapterTitle(chapters = chapters, positionMs = displayedPositionMs)
                 TimelineRow(
+                    chapters = chapters,
                     playbackSnapshot = playbackSnapshot,
                     displayedPositionMs = displayedPositionMs,
                     showRemainingTime = showRemainingTime,
@@ -310,7 +318,11 @@ internal fun FoldControls(
             horizontalArrangement = Arrangement.spacedBy(TileGap),
         ) {
             actions.forEach { action ->
-                ActionTile(action = action, onClick = interact(action.onClick))
+                ActionTile(
+                    action = action,
+                    onClick = interact(action.onClick),
+                    onLongClick = action.onLongClick?.let { interact(it) },
+                )
             }
         }
     }
@@ -320,15 +332,25 @@ internal fun FoldControls(
 private fun Tile(
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
     background: Brush = SolidColor(TileColor),
+    accentFill: Brush? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     Box(
         modifier = modifier
             .clip(TileShape)
             .background(background)
+            .then(if (accentFill != null) Modifier.background(accentFill, alpha = 0.5f) else Modifier)
             .border(NuvioTokens.Border.thin, TileBorder, TileShape)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+            .then(
+                when {
+                    onClick != null && onLongClick != null ->
+                        Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                    onClick != null -> Modifier.clickable(onClick = onClick)
+                    else -> Modifier
+                },
+            ),
         contentAlignment = Alignment.Center,
         content = content,
     )
@@ -399,8 +421,8 @@ private fun NowPlayingTile(
 }
 
 @Composable
-private fun ActionTile(action: PlayerControlAction, onClick: () -> Unit) {
-    Tile(onClick = onClick, modifier = Modifier.width(92.dp).height(76.dp)) {
+private fun ActionTile(action: PlayerControlAction, onClick: () -> Unit, onLongClick: (() -> Unit)?) {
+    Tile(onClick = onClick, onLongClick = onLongClick, modifier = Modifier.width(92.dp).height(76.dp)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             if (action.painter != null) {
                 Icon(action.painter, null, tint = Color.White, modifier = Modifier.size(NuvioTokens.Icon.md))
@@ -461,6 +483,7 @@ internal fun FoldLockedControls(
 
 @Composable
 private fun TimelineRow(
+    chapters: List<PlayerChapter>,
     playbackSnapshot: PlayerPlaybackSnapshot,
     displayedPositionMs: Long,
     showRemainingTime: Boolean,
@@ -474,6 +497,7 @@ private fun TimelineRow(
     ) {
         TimeLabel(formatPlaybackTime(displayedPositionMs))
         PlayerTimeline(
+            chapters = chapters,
             snapshot = playbackSnapshot,
             displayedPositionMs = displayedPositionMs,
             onScrubChange = onScrubChange,
