@@ -1,6 +1,6 @@
 package com.nuvio.app.features.usenet
 
-import java.util.regex.Pattern
+import com.google.re2j.Pattern
 import java.security.MessageDigest
 import java.text.Normalizer
 

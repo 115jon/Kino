@@ -612,6 +612,7 @@ kotlin {
                 implementation(libs.ktor.client.java)
                 implementation(libs.kotlinx.coroutines.swing)
                 implementation(libs.jna)
+                implementation("com.google.re2j:re2j:1.8")
             }
         }
         androidMain {
