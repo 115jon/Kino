@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="compose_settings_page_usenet">Usenet</string>
-    <string name="settings_licenses_attributions_usenet_title">Pogon Nuvio Usenet</string>
+    <string name="settings_licenses_attributions_usenet_title">Pogon Kino Usenet</string>
     <string name="settings_licenses_attributions_usenet_body">Pretaka izdaje NZB od vaših ponudnikov NNTP. Deluje kot ločen program v tej napravi; njegova obvestila tretjih oseb so priložena aplikaciji.</string>
     <string name="settings_licenses_attributions_usenet_body_ios">Pretaka izdaje NZB od vaših ponudnikov NNTP. Vgrajen je v aplikacijo; njegova obvestila tretjih oseb so v njegovem repozitoriju.</string>
     <string name="settings_licenses_attributions_usenet_license">GNU General Public License v3.0</string>
@@ -12,7 +12,7 @@
     <string name="usenet_builtin_enabled">Išči po vgrajenih indekserjih</string>
     <string name="usenet_builtin_description">Poiščite NZB-je in jih predvajajte neposredno prek svojih ponudnikov. Poverilnice ostanejo v tej napravi, v tem profilu.</string>
     <string name="usenet_notice_title">Vgrajeni Usenet</string>
-    <string name="usenet_notice_body">Nuvio se poveže z vašimi indekserji in ponudniki Usenet neposredno iz te naprave z vašimi lastnimi računi. Nič ne gre prek strežnika Nuvio ali deljenega strežnika.\n\n• Vaši indekserji in ponudniki vidijo naslov IP te naprave, tako kot pri drugih aplikacijah, ki jih uporabljate.\n• Ključi API in prijave ostanejo v tej napravi, v tem profilu.\n• Vsako iskanje porabi zahteve API pri vsakem omogočenem indekserju. Za indekserje z nizkimi omejitvami nastavite nižjo prioriteto in vklopite Išči po nižjih prioritetah samo kot rezervo.\n• Vsak indekser in ponudnik še vedno uveljavlja svoja pravila in omejitve.</string>
+    <string name="usenet_notice_body">Kino se poveže z vašimi indekserji in ponudniki Usenet neposredno iz te naprave z vašimi lastnimi računi. Nič ne gre prek strežnika Kino ali deljenega strežnika.\n\n• Vaši indekserji in ponudniki vidijo naslov IP te naprave, tako kot pri drugih aplikacijah, ki jih uporabljate.\n• Ključi API in prijave ostanejo v tej napravi, v tem profilu.\n• Vsako iskanje porabi zahteve API pri vsakem omogočenem indekserju. Za indekserje z nizkimi omejitvami nastavite nižjo prioriteto in vklopite Išči po nižjih prioritetah samo kot rezervo.\n• Vsak indekser in ponudnik še vedno uveljavlja svoja pravila in omejitve.</string>
     <string name="usenet_notice_turn_on">Vklopi</string>
     <string name="usenet_sources_needed">Za iskanje dodajte in omogočite vsaj enega ponudnika in en indekser.</string>
     <string name="usenet_sources_save_error">Virov Usenet ni bilo mogoče naložiti ali shraniti. Preverite shrambo naprave in poskusite znova.</string>
@@ -169,9 +169,9 @@
     <string name="usenet_prewarm_description">Ohrani pogon pripravljen med brskanjem. Porabi dodaten pomnilnik; ta nastavitev sama po sebi ne odpira povezav s ponudniki.</string>
     <string name="usenet_user_agent">User-Agent</string>
     <string name="usenet_search_user_agent">User-Agent za iskanje/API</string>
-    <string name="usenet_search_user_agent_description">Kako se Nuvio predstavi pri iskanjih na indekserjih, preverjanju zmogljivosti in preizkusih povezave. Spremenite samo, če indekser zahteva drugega.</string>
+    <string name="usenet_search_user_agent_description">Kako se Kino predstavi pri iskanjih na indekserjih, preverjanju zmogljivosti in preizkusih povezave. Spremenite samo, če indekser zahteva drugega.</string>
     <string name="usenet_download_user_agent">User-Agent za prenos NZB</string>
-    <string name="usenet_download_user_agent_description">Kako se Nuvio predstavi pri prenosu datotek NZB. Lastni User-Agent indekserja ali dodatka ima prednost. Spremenite samo, če indekser zahteva drugega.</string>
+    <string name="usenet_download_user_agent_description">Kako se Kino predstavi pri prenosu datotek NZB. Lastni User-Agent indekserja ali dodatka ima prednost. Spremenite samo, če indekser zahteva drugega.</string>
     <string name="usenet_user_agent_default">%1$s (privzeto)</string>
     <string name="usenet_user_agent_invalid">Uporabite navadno besedilo v eni vrstici, do 256 znakov.</string>
     <string name="usenet_user_agent_reset">Ponastavi na privzeto</string>
@@ -235,7 +235,7 @@
     <string name="usenet_ranking_score">Točke</string>
     <string name="usenet_ranking_score_value">Točke: %1$s</string>
     <string name="usenet_ranking_import_export">Uvoz / izvoz profila</string>
-    <string name="usenet_ranking_import_hint">Delite izvorne profile Nuvio v isti obliki, kot jo uporablja NuvioTV, brez gesel ponudnikov ali ključev indekserjev. Z možnostjo »Kopiraj profil« profil kopirate v odložišče, z možnostjo »Prilepi profil« pa ga naložite kot osnutek. Preglejte ga in izberite »Shrani«, da ga uveljavite.</string>
+    <string name="usenet_ranking_import_hint">Delite izvorne profile Kino v isti obliki, kot jo uporablja KinoTV, brez gesel ponudnikov ali ključev indekserjev. Z možnostjo »Kopiraj profil« profil kopirate v odložišče, z možnostjo »Prilepi profil« pa ga naložite kot osnutek. Preglejte ga in izberite »Shrani«, da ga uveljavite.</string>
     <string name="usenet_ranking_export">Kopiraj profil</string>
     <string name="usenet_ranking_import">Prilepi profil</string>
     <string name="usenet_ranking_copied">Profil razvrščanja kopiran</string>

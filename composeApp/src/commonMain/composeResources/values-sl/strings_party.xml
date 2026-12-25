@@ -3,13 +3,13 @@
     <string name="party_start_title">Glejte skupaj</string>
     <string name="party_start_description">Povabite prijatelje. Vsak predvaja iz svojih virov in ostane usklajen.</string>
     <string name="party_start_action">Začni skupni ogled</string>
-    <string name="party_sign_in_required">Za uporabo skupnih ogledov se prijavite v svoj račun Nuvio.</string>
+    <string name="party_sign_in_required">Za uporabo skupnih ogledov se prijavite v svoj račun Kino.</string>
     <string name="party_unavailable">Skupni ogledi trenutno niso na voljo.</string>
     <string name="party_experimental">Skupni ogledi so eksperimentalni in morda ne bodo delovali po pričakovanjih.</string>
     <string name="party_code_label">Koda skupnega ogleda</string>
     <string name="party_copy_invite">Kopiraj povabilo</string>
     <string name="party_invite_copied">Povabilo kopirano</string>
-    <string name="party_invite_message">Pridruži se mojemu skupnemu ogledu Nuvio s kodo %1$s\n%2$s</string>
+    <string name="party_invite_message">Pridruži se mojemu skupnemu ogledu Kino s kodo %1$s\n%2$s</string>
     <string name="party_seats">%1$d od %2$d mest</string>
     <string name="party_host">Gostitelj</string>
     <string name="party_you">Vi</string>

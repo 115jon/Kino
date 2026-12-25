@@ -61,7 +61,7 @@
     <string name="servers_failure_incomplete">Knjižnica tega strežnika se še preverja. Poskusite znova čez trenutek.</string>
     <string name="servers_failure_remote_playback">Plex dovoljuje predvajanje s tega strežnika zunaj domačega omrežja samo s Plex Pass ali Remote Watch Pass.</string>
     <string name="plex_add_description">Prijavite se s svojim računom Plex.</string>
-    <string name="plex_sign_in_subtitle">Prijavite se na plex.tv. Gesla za Plex nikoli ne vnašate v aplikacijo Nuvio.</string>
+    <string name="plex_sign_in_subtitle">Prijavite se na plex.tv. Gesla za Plex nikoli ne vnašate v aplikacijo Kino.</string>
     <string name="plex_continue">Nadaljuj s Plexom</string>
     <string name="plex_browser_waiting">Dokončajte prijavo na plex.tv, nato se vrnite sem.</string>
     <string name="plex_use_code">Prijava na drugi napravi</string>
