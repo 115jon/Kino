@@ -118,6 +118,10 @@ class PlayerNextEpisodeTransitionTest {
                             searching.value = false
                             countdown.value = null
                         },
+                        startupFallbackCandidate = null,
+                        onStartupFallbackApproved = {},
+                        onStartupFallbackDenied = {},
+                        onRetryStartup = {},
                         stillWatchingCountdown = null,
                         onContinueStillWatching = {},
                         onExitStillWatching = {},
