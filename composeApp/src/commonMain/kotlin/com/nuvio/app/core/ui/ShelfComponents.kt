@@ -41,6 +41,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.nuvio.app.core.ui.kino.KinoShelfHeader
+import com.nuvio.app.core.ui.kino.kinoShelfKeys
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.home_view_all
 import nuvio.composeapp.generated.resources.poster_logo_content_description
@@ -81,7 +83,14 @@ fun <T> NuvioShelfSection(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(tokens.spacing.controlGap + NuvioTokens.Space.s2),
     ) {
-        if (title.isNotBlank()) {
+        if (title.isNotBlank() && isDesktopPlatform) {
+            KinoShelfHeader(
+                title = title,
+                state = state,
+                modifier = Modifier.padding(horizontal = headerHorizontalPadding).padding(bottom = NuvioTokens.Space.s2),
+                onViewAllClick = onViewAllClick,
+            )
+        } else if (title.isNotBlank()) {
             NuvioShelfSectionHeader(
                 title = title,
                 modifier = Modifier.padding(horizontal = headerHorizontalPadding),
@@ -90,7 +99,7 @@ fun <T> NuvioShelfSection(
             )
         }
         LazyRow(
-            modifier = rowModifier.nuvioHorizontalScrollBleed(LocalVerticalBarPadding.current),
+            modifier = rowModifier.kinoShelfKeys().nuvioHorizontalScrollBleed(LocalVerticalBarPadding.current),
             state = state,
             contentPadding = rowContentPadding.withVerticalBar(),
             horizontalArrangement = Arrangement.spacedBy(itemSpacing),
