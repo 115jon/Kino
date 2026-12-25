@@ -55,6 +55,23 @@
     { "feature": "Send logs", "symbol": "SendLogsDialog", "usedIn": "features/settings/DiagnosticsSettingsSection.kt" },
     { "feature": "Member features unlocked", "symbol": "KinoMemberAccess", "usedIn": "features/membership/MemberAccessRepository.kt" },
     { "feature": "Refresh after network recovery", "symbol": "shouldRefreshAfterNetworkRecovery", "usedIn": "MainAppContent.kt" },
-    { "feature": "Shared in-flight addon requests", "symbol": "InFlightRequestCoalescer", "usedIn": "features/addons/AddonHttpClient.kt" }
+    { "feature": "Shared in-flight addon requests", "symbol": "InFlightRequestCoalescer", "usedIn": "features/addons/AddonHttpClient.kt" },
+    { "feature": "Readable text on accents", "symbol": "withReadableAccents", "usedIn": "core/ui/NuvioThemeMode.kt" },
+    { "feature": "Kino type gaps", "symbol": "withKinoGaps", "usedIn": "core/ui/Theme.kt" },
+    { "feature": "Desktop hover and focus states", "symbol": "KinoInteractionProvider", "usedIn": "core/ui/Theme.kt" },
+    { "feature": "Desktop poster outline", "symbol": "kinoPosterStates", "usedIn": "core/ui/PosterLift.kt" },
+    { "feature": "Desktop primary button size", "symbol": "kinoPrimaryButtonSize", "usedIn": "core/ui/Components.kt" },
+    { "feature": "Keyboard focus ring", "symbol": "installKinoInputModality", "usedIn": "DesktopApp.kt" },
+    { "feature": "Reduced motion on Windows", "symbol": "systemReducedMotion", "usedIn": "DesktopApp.kt" },
+    { "feature": "Arrow keys in shelves", "symbol": "kinoShelfKeys", "usedIn": "core/ui/ShelfComponents.kt" },
+    { "feature": "Visible desktop back button", "symbol": "KinoBackButtonDefaults", "usedIn": "features/details/MetaDetailsScreen.kt" },
+    { "feature": "Back button focus ring", "symbol": "kinoRoundAction", "usedIn": "core/ui/Components.kt" },
+    { "feature": "Desktop shelf arrows", "symbol": "KinoShelfHeader", "usedIn": "core/ui/ShelfComponents.kt" },
+    { "feature": "Desktop page gutter", "symbol": "kinoGutter", "usedIn": "features/home/components/HomeSectionLayout.kt" },
+    { "feature": "Desktop Home hero", "symbol": "KinoHomeHero", "usedIn": "features/home/HomeScreen.kt" },
+    { "feature": "Desktop detail actions", "symbol": "KinoDetailActions", "usedIn": "features/details/components/DetailActionButtons.kt" },
+    { "feature": "Desktop detail ground", "symbol": "KinoDetailGround", "usedIn": "features/details/MetaDetailsScreen.kt" },
+    { "feature": "Desktop detail hero sizes", "symbol": "KinoDetailHeroMetrics", "usedIn": "features/details/components/TabletDetailHero.kt" },
+    { "feature": "Desktop fact list", "symbol": "KinoFactList", "usedIn": "features/details/components/DetailAdditionalInfoSection.kt" }
   ]
 }
