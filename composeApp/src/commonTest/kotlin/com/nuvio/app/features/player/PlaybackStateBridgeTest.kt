@@ -6,7 +6,7 @@ import kotlin.test.assertFalse
 
 class PlaybackStateBridgeTest {
     @Test
-    fun publishes_every_position_to_the_snapshot_and_the_timeline() {
+    fun publishes_every_position_to_the_timeline() {
         val bridge = PlaybackStateBridge()
         val ready = PlayerPlaybackSnapshot(
             isLoading = false,
@@ -19,7 +19,6 @@ class PlaybackStateBridgeTest {
         bridge.publish(ready)
         bridge.publish(ready.copy(positionMs = 1_250L, bufferedPositionMs = 10_250L))
 
-        assertEquals(1_250L, bridge.latestSnapshot.positionMs)
         assertEquals(1_250L, bridge.timeline.value.positionMs)
         assertEquals(10_250L, bridge.timeline.value.bufferedPositionMs)
     }
@@ -42,7 +41,7 @@ class PlaybackStateBridgeTest {
     }
 
     @Test
-    fun reset_clears_snapshot_and_timeline() {
+    fun reset_clears_the_timeline() {
         val bridge = PlaybackStateBridge()
         bridge.publish(
             PlayerPlaybackSnapshot(
@@ -55,7 +54,6 @@ class PlaybackStateBridgeTest {
 
         bridge.reset()
 
-        assertEquals(PlayerPlaybackSnapshot(), bridge.latestSnapshot)
         assertEquals(PlayerPlaybackTimeline(), bridge.timeline.value)
     }
 }

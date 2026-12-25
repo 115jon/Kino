@@ -19,18 +19,13 @@ internal class PlaybackStateBridge(
 ) {
     private val _timeline = MutableStateFlow(initialSnapshot.toTimeline())
 
-    var latestSnapshot: PlayerPlaybackSnapshot = initialSnapshot
-        private set
-
     val timeline: StateFlow<PlayerPlaybackTimeline> = _timeline.asStateFlow()
 
     fun publish(snapshot: PlayerPlaybackSnapshot) {
-        latestSnapshot = snapshot
         _timeline.value = snapshot.toTimeline()
     }
 
     fun reset() {
-        latestSnapshot = PlayerPlaybackSnapshot()
         _timeline.value = PlayerPlaybackTimeline()
     }
 }
@@ -39,7 +34,7 @@ internal val PlayerScreenRuntime.playbackTimeline: StateFlow<PlayerPlaybackTimel
     get() = playbackStateBridge.timeline
 
 internal val PlayerScreenRuntime.latestPlaybackSnapshot: PlayerPlaybackSnapshot
-    get() = playbackStateBridge.latestSnapshot
+    get() = playbackSnapshot
 
 internal fun PlayerScreenRuntime.publishPlaybackSnapshot(snapshot: PlayerPlaybackSnapshot) {
     playbackStateBridge.publish(snapshot)
@@ -48,7 +43,7 @@ internal fun PlayerScreenRuntime.publishPlaybackSnapshot(snapshot: PlayerPlaybac
 
 internal fun PlayerScreenRuntime.resetPlaybackSnapshotState() {
     playbackStateBridge.reset()
-    playbackSnapshot = playbackStateBridge.latestSnapshot
+    playbackSnapshot = PlayerPlaybackSnapshot()
 }
 
 private fun PlayerPlaybackSnapshot.toTimeline(): PlayerPlaybackTimeline =
