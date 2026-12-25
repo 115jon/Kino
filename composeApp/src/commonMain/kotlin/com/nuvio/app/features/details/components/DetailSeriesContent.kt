@@ -431,6 +431,7 @@ private fun DesktopEpisodeGrid(
                         episode = episode,
                     ),
                 episodeRatingsVisibility = episodeRatingsVisibility,
+                isEpisodic = metaType.isEpisodicType(),
                 blurUnwatchedEpisodes = blurUnwatchedEpisodes,
                 sizing = sizing,
                 onClick = { onEpisodeClick?.invoke(episode) },
