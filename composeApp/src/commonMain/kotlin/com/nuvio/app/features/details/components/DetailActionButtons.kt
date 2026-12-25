@@ -47,6 +47,7 @@ import com.nuvio.app.core.ui.nuvioSecondaryClick
 import com.nuvio.app.core.ui.AppIconResource
 import com.nuvio.app.core.ui.appIconPainter
 import com.nuvio.app.core.ui.backdropControlColor
+import com.nuvio.app.core.ui.isDesktopPlatform
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_play
 import nuvio.composeapp.generated.resources.details_actions_menu_label
@@ -262,6 +263,22 @@ fun DetailActions(
     onSaveClick: () -> Unit,
     onSaveLongClick: (() -> Unit)?,
 ) {
+    if (isDesktopPlatform) {
+        KinoDetailActions(
+            playLabel = playLabel,
+            playEnabled = playEnabled,
+            isSaved = isSaved,
+            isWatched = isWatched,
+            shuffleEnabled = shuffleEnabled,
+            onPlayClick = onPlayClick,
+            onPlayLongClick = onPlayLongClick,
+            onShuffleClick = onShuffleClick,
+            onWatchedClick = onWatchedClick,
+            onSaveClick = onSaveClick,
+            onSaveLongClick = onSaveLongClick,
+        )
+        return
+    }
     val shuffleAction = onShuffleClick?.let { onClick ->
         DetailSecondaryAction(
             label = stringResource(if (shuffleEnabled) Res.string.shuffle_stop else Res.string.random_episode_title),

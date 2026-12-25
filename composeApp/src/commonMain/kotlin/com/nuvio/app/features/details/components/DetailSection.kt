@@ -11,6 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nuvio.app.core.ui.isDesktopPlatform
+import com.nuvio.app.core.ui.kino.KinoType
 
 @Composable
 fun DetailSection(
@@ -41,7 +43,7 @@ fun DetailSectionTitle(
         val titleSize = if (maxWidth >= 720.dp) 22.sp else 20.sp
         Text(
             text = title,
-            style = MaterialTheme.typography.titleLarge.copy(
+            style = if (isDesktopPlatform) KinoType.section else MaterialTheme.typography.titleLarge.copy(
                 fontSize = titleSize,
                 fontWeight = FontWeight.SemiBold,
             ),

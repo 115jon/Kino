@@ -18,6 +18,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.format.formatReleaseDateForDisplay
 import com.nuvio.app.core.i18n.localizedMediaStatusLabel
+import com.nuvio.app.core.ui.isDesktopPlatform
+import com.nuvio.app.core.ui.kino.KinoFactList
 import com.nuvio.app.features.details.MetaDetails
 import com.nuvio.app.features.details.formatRuntimeForDisplay
 import nuvio.composeapp.generated.resources.*
@@ -58,7 +60,7 @@ fun DetailAdditionalInfoSection(
         modifier = modifier,
         showHeader = showHeader,
     ) {
-        rows.forEachIndexed { index, (label, value) ->
+        if (isDesktopPlatform) KinoFactList(rows) else rows.forEachIndexed { index, (label, value) ->
             DetailInfoRow(
                 label = label,
                 value = value,

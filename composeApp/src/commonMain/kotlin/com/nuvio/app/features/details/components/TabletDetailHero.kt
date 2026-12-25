@@ -298,19 +298,19 @@ fun TabletDetailHero(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = TabletHeroHeight)
+            .heightIn(min = KinoDetailHeroMetrics.minHeight(TabletHeroHeight))
             .onSizeChanged { onHeightChanged(it.height) },
     ) {
         Column(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .padding(LocalVerticalBarPadding.current)
-                .widthIn(max = 760.dp)
+                .widthIn(max = KinoDetailHeroMetrics.columnWidth(760.dp, horizontalPadding + space.s32))
                 .padding(
                     start = horizontalPadding,
                     end = space.s32,
-                    top = TabletHeroTopInset,
-                    bottom = space.s40,
+                    top = KinoDetailHeroMetrics.topInset(TabletHeroTopInset),
+                    bottom = KinoDetailHeroMetrics.bottomInset(space.s40),
                 ),
         ) {
             if (logoUrl != null && !logoLoadError) {
@@ -318,9 +318,9 @@ fun TabletDetailHero(
                     model = logoUrl,
                     contentDescription = stringResource(Res.string.detail_logo_content_description, meta.name),
                     modifier = Modifier
-                        .widthIn(max = 560.dp)
-                        .height(120.dp),
-                    alignment = Alignment.CenterStart,
+                        .widthIn(max = KinoDetailHeroMetrics.logoWidth(560.dp))
+                        .height(KinoDetailHeroMetrics.logoHeight(120.dp)),
+                    alignment = KinoDetailHeroMetrics.logoAlignment(Alignment.CenterStart),
                     contentScale = ContentScale.Fit,
                     onError = { logoLoadError = true },
                 )
@@ -385,8 +385,8 @@ fun TabletDetailHero(
                 Spacer(modifier = Modifier.height(space.s16))
                 ExpandableDescription(
                     text = synopsis,
-                    collapsedMaxLines = 4,
-                    style = MaterialTheme.typography.bodyLarge.copy(
+                    collapsedMaxLines = KinoDetailHeroMetrics.synopsisLines(4),
+                    style = KinoDetailHeroMetrics.synopsisStyle() ?: MaterialTheme.typography.bodyLarge.copy(
                         fontSize = NuvioTokens.Type.bodyLg,
                         lineHeight = NuvioTokens.LineHeight.bodyLg,
                         letterSpacing = NuvioTokens.LetterSpacing.none,

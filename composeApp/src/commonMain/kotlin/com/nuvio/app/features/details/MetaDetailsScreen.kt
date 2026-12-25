@@ -9,7 +9,9 @@ import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
@@ -102,12 +104,14 @@ import com.nuvio.app.core.ui.PosterZoomAnchorHolder
 import com.nuvio.app.core.ui.PosterZoomOverlayAction
 import com.nuvio.app.core.ui.ScreenActivityEffect
 import com.nuvio.app.core.ui.TrackingListPickerDialog
+import com.nuvio.app.core.ui.kino.KinoBackButtonDefaults
 import com.nuvio.app.core.ui.nuvioSafeBottomPadding
 import com.nuvio.app.core.ui.isDesktopPlatform
 import com.nuvio.app.core.ui.rememberArtworkBackdrop
 import com.nuvio.app.core.ui.rememberHeroStretchState
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
+import com.nuvio.app.features.details.components.KinoDetailHeroMetrics
 import com.nuvio.app.features.details.components.DetailActions
 import com.nuvio.app.features.details.components.CommentDetailSheet
 import com.nuvio.app.features.details.components.DetailAdditionalInfoSection
@@ -116,6 +120,7 @@ import com.nuvio.app.features.details.components.DetailCommentsSection
 import com.nuvio.app.features.details.components.CinematicHeaderBackdrop
 import com.nuvio.app.features.details.components.DetailFloatingHeader
 import com.nuvio.app.features.details.components.DetailHero
+import com.nuvio.app.features.details.components.KinoDetailGround
 import com.nuvio.app.features.details.components.DetailMetaInfo
 import com.nuvio.app.features.details.components.DetailPosterRailSection
 import com.nuvio.app.features.details.components.DetailProductionSection
@@ -1090,7 +1095,7 @@ fun MetaDetailsScreen(
 
                 BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                     val colorScheme = MaterialTheme.colorScheme
-                    val useTabletLayout = minOf(maxWidth, maxHeight) >= 600.dp
+                    val useTabletLayout = isDesktopPlatform || minOf(maxWidth, maxHeight) >= 600.dp
                     val sectionSettings = if (useTabletLayout) {
                         metaScreenSettingsUiState.copy(
                             items = metaScreenSettingsUiState.items.filterNot { it.key in tabletHeroSectionKeys },
@@ -1249,6 +1254,7 @@ fun MetaDetailsScreen(
                                     onHeroTrailerReady = onHeroTrailerReady,
                                     onHeroTrailerFinished = onHeroTrailerFinished,
                                 )
+                                KinoDetailGround(listState) { heroHeightPx.intValue }
                             } else when (backgroundMode) {
                                 MetaScreenBackgroundMode.Normal -> Unit
                                 MetaScreenBackgroundMode.Cinematic -> if (cinematicBackground) {
@@ -1757,10 +1763,10 @@ fun MetaDetailsScreen(
             NuvioBackButton(
                 onClick = onBack,
                 modifier = Modifier.padding(
-                    start = 12.dp,
-                    top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 8.dp,
+                    start = KinoBackButtonDefaults.startPadding,
+                    top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + KinoBackButtonDefaults.topPadding,
                 ),
-                containerColor = Color.Transparent,
+                containerColor = KinoBackButtonDefaults.overArtworkColor(),
                 contentColor = MaterialTheme.colorScheme.onBackground,
             )
         }
@@ -2008,11 +2014,11 @@ private fun DetailHeaderOverlay(
             modifier = Modifier
                 .padding(LocalVerticalBarPadding.current)
                 .padding(
-                    start = 12.dp,
-                    top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 8.dp,
+                    start = KinoBackButtonDefaults.startPadding,
+                    top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + KinoBackButtonDefaults.topPadding,
                 )
                 .zIndex(2f),
-            containerColor = Color.Transparent,
+            containerColor = KinoBackButtonDefaults.overArtworkColor(),
             contentColor = MaterialTheme.colorScheme.onBackground,
         )
     }
@@ -2369,7 +2375,7 @@ private fun LazyListScope.configuredMetaSectionItems(
 private fun DetailSectionContainer(
     horizontalPadding: Dp,
     contentMaxWidth: Dp,
-    bottomPadding: Dp = 20.dp,
+    bottomPadding: Dp = KinoDetailHeroMetrics.sectionGap,
     content: @Composable () -> Unit,
 ) {
     Box(
@@ -2678,9 +2684,11 @@ private fun TabbedSectionGroup(
                         },
                         maxLines = 1,
                         modifier = Modifier
-                            .clickable(
+                            .selectable(
+                                selected = index == selectedIndex,
                                 interactionSource = remember { MutableInteractionSource() },
-                                indication = null,
+                                indication = if (isDesktopPlatform) LocalIndication.current else null,
+                                role = Role.Tab,
                             ) { selectedTab = key.name },
                     )
                 }
