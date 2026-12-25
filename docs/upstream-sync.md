@@ -64,7 +64,8 @@ node scripts/verify-release-state.mjs --platform=android --baseline-ref=kino/pre
 node scripts/verify-release-state.mjs --platform=desktop --baseline-ref=kino/pre-sync-<date>
 node scripts/verify-release-state.mjs --platform=ios --baseline-ref=kino/pre-sync-<date>
 ./gradlew :composeApp:compileKotlinDesktop
-./gradlew :composeApp:desktopTest -x :composeApp:compileWindowsMediaSession
+./gradlew :composeApp:desktopTest
+./gradlew -Pnuvio.android.distribution=full :composeApp:testAndroidHostTest
 ./gradlew :androidApp:assembleFullDebug
 ./gradlew :androidApp:assemblePlaystoreDebug
 ```
@@ -141,6 +142,11 @@ Add no content sources, addons or keys.
 **Building**
 
 - Gradle fails without `local.properties`. An empty file is enough.
+- `compileSdk` can name a minor platform such as `android-37.1`. If the SDK folder is read-only, point `ANDROID_HOME`
+  at a writable one that has it.
+- The Android host tests need Java 21, because Robolectric refuses SDK 36 on 17. No workflow runs them, so a stale
+  constructor call in a test stays hidden until someone does.
+- `compileWindowsMediaSession` only exists on Windows. Excluding it on Linux fails the build.
 - Every new `expect` needs a desktop actual. Upstream never adds one.
 - Every new store with account data needs a line in `PlatformLocalAccountDataCleaner.desktop.kt`, or signing out on
   desktop leaves it behind.
@@ -150,6 +156,8 @@ Add no content sources, addons or keys.
 **Behaviour**
 
 - `PlaybackStateBridge` publishes the position separately so the player does not recompose on every tick.
-  `playbackSnapshot` must still hold the real position: skip intro, next episode and retry read it.
+  `playbackSnapshot` must still hold the real position: skip intro, next episode, retry and swipe to seek read it.
+- Upstream tests that expect the paid-member lock on themes are rewritten here, because Kino unlocks it.
 - Upstream's settings pages move often. Rows we add there are the first to disappear. Compare the settings on desktop
-  and Android with the previous release.
+  and Android with the previous release, and look at them in the running app: two sidebar entries once had the same
+  name although everything compiled.
