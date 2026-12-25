@@ -85,6 +85,7 @@ internal fun PlaybackPlayerSettings(
                         onCheckedChange = PlayerSettingsRepository::setExternalPlayerSendSkipSegments,
                     )
                 }
+                HdrPassthroughSettingRow(isTablet = isTablet)
             }
         }
 
