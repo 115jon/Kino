@@ -767,6 +767,10 @@ compose.desktop {
 
 apply(from = "desktop-release-bytecode.gradle.kts")
 
+tasks.withType<Test>().matching { it.name == "desktopTest" }.configureEach {
+    systemProperty("user.home", temporaryDir.resolve("kino-test-home").absolutePath)
+}
+
 val desktopTestCompilation = kotlin.targets.getByName("desktop").compilations.getByName("test")
 
 tasks.register<JavaExec>("runPlayerHarness") {
