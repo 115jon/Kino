@@ -149,6 +149,7 @@ private fun KinoControl(
             .background(colors.container)
             .border(1.dp, colors.border, ControlShape)
             .kinoHandCursor(enabled)
+            .nuvioSecondaryClick(secondaryClick)
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = rememberKinoIndication(colors.hover, colors.press),
@@ -157,7 +158,6 @@ private fun KinoControl(
                 onLongClick = secondaryClick,
                 onClick = onClick,
             )
-            .nuvioSecondaryClick(secondaryClick)
             .padding(horizontal = sidePadding),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,

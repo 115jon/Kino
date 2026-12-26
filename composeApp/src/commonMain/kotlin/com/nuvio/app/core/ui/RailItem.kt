@@ -114,6 +114,7 @@ fun NuvioRailItem(
             .border(tokens.borders.medium, focusColor, NuvioRailItemDefaults.Shape)
             .semantics { this.selected = selected }
             .pointerHoverIcon(PointerIcon.Hand)
+            .nuvioSecondaryClick(onSecondaryClick)
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -121,7 +122,6 @@ fun NuvioRailItem(
                 onClick = onClick,
                 onLongClick = onSecondaryClick,
             )
-            .nuvioSecondaryClick(onSecondaryClick)
             .padding(contentPadding),
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s14),
         verticalAlignment = Alignment.CenterVertically,

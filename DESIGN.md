@@ -90,7 +90,7 @@ Every clickable thing on desktop has all of these states. `NuvioRailItem` is the
 - **Motion:** fill and outline fade in over 100 ms and out over 150 ms, with the existing `standard` easing. The focus ring appears at once. Hero change 220 ms crossfade. Shelf scroll about 300 ms.
 - **No scaling on hover or press.** Posters in a grid must not move under the pointer.
 - **Reduced motion:** state fades become instant, the hero does not advance on its own, there is no parallax, shelves jump instead of gliding. On Windows it follows "Animation effects".
-- **Keyboard:** Tab order is rail, hero actions, shelf header, shelf items. Left and Right move inside a shelf. Enter activates. The Menu key opens the same menu as right-click.
+- **Keyboard:** Tab order is rail, hero actions, shelf header, shelf items. Left and Right move inside a shelf. Enter activates. Menu or Shift+F10 opens the same menu as right-click. At a shelf boundary, move focus to the opposite arrow only if the original arrow still has focus.
 - **Roles:** Button for actions, Tab for exclusive views, Checkbox or Switch for toggles. Every icon-only button has a name.
 
 ## 6. Components

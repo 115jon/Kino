@@ -13,14 +13,18 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -67,10 +71,7 @@ fun KinoShelfHeader(
     val canScrollBack by remember(state) { derivedStateOf { state.canScrollBackward } }
     val canScrollOn by remember(state) { derivedStateOf { state.canScrollForward } }
     val overflows by remember(state) { derivedStateOf { state.canScrollBackward || state.canScrollForward } }
-    val scope = rememberCoroutineScope()
     val scrollSpec = kinoTween<Float>(ShelfScrollMillis)
-    val previousFocus = remember { FocusRequester() }
-    val nextFocus = remember { FocusRequester() }
 
     Row(
         modifier = modifier.fillMaxWidth().height(32.dp),
@@ -94,6 +95,21 @@ fun KinoShelfHeader(
             )
         }
         if (overflows) {
+            val scope = rememberCoroutineScope()
+            val previousFocus = remember { FocusRequester() }
+            val nextFocus = remember { FocusRequester() }
+            var focused by remember { mutableStateOf<FocusRequester?>(null) }
+            fun Modifier.arrowFocus(requester: FocusRequester): Modifier =
+                focusRequester(requester).onFocusChanged {
+                    if (it.isFocused) focused = requester else if (focused == requester) focused = null
+                }
+
+            LaunchedEffect(canScrollBack, canScrollOn, focused) {
+                when (focused) {
+                    previousFocus -> if (!state.canScrollBackward && state.canScrollForward) nextFocus.requestFocus()
+                    nextFocus -> if (!state.canScrollForward && state.canScrollBackward) previousFocus.requestFocus()
+                }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 KinoIconButton(
                     icon = rememberVectorPainter(Icons.AutoMirrored.Rounded.KeyboardArrowLeft),
@@ -102,12 +118,11 @@ fun KinoShelfHeader(
                         val target = previousShelfIndex(state.shelfItems(), state.shelfContentEnd())
                         scope.launch {
                             state.scrollToShelfItem(target, scrollSpec)
-                            if (KinoInputModality.keyboard && !state.canScrollBackward) nextFocus.requestFocus()
                         }
                     },
-                    modifier = Modifier.focusRequester(previousFocus),
+                    modifier = Modifier.arrowFocus(previousFocus),
                     size = KinoButtonSize.Compact,
-                    enabled = canScrollBack,
+                    enabled = canScrollBack || focused == previousFocus,
                 )
                 KinoIconButton(
                     icon = rememberVectorPainter(Icons.AutoMirrored.Rounded.KeyboardArrowRight),
@@ -120,12 +135,11 @@ fun KinoShelfHeader(
                         )
                         scope.launch {
                             state.scrollToShelfItem(target, scrollSpec)
-                            if (KinoInputModality.keyboard && !state.canScrollForward) previousFocus.requestFocus()
                         }
                     },
-                    modifier = Modifier.focusRequester(nextFocus),
+                    modifier = Modifier.arrowFocus(nextFocus),
                     size = KinoButtonSize.Compact,
-                    enabled = canScrollOn,
+                    enabled = canScrollOn || focused == nextFocus,
                 )
             }
         }

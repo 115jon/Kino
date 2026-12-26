@@ -111,6 +111,7 @@ internal fun Modifier.posterCardClickable(
     }
     return posterModifier
         .kinoHandCursor()
+        .nuvioSecondaryClick(invokeLongClick)
         .combinedClickable(
             interactionSource = interactionSource,
             indication = if (onPosterClickAnchor == null && !isDesktopPlatform) LocalIndication.current else null,
@@ -127,7 +128,6 @@ internal fun Modifier.posterCardClickable(
             },
             onLongClick = invokeLongClick,
         )
-        .nuvioSecondaryClick(invokeLongClick)
 }
 
 internal fun DrawScope.drawLiftedPoster(source: PosterLiftSource) {

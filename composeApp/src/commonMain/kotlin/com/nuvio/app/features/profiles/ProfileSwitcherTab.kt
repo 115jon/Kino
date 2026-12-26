@@ -50,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.TransformOrigin
@@ -61,6 +62,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,6 +77,8 @@ import androidx.compose.ui.window.PopupProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.nuvio.app.core.ui.NuvioTokens
+import com.nuvio.app.core.ui.isDesktopPlatform
+import com.nuvio.app.core.ui.kino.kinoFocusRing
 import com.nuvio.app.core.ui.nuvio
 import dev.chrisbanes.haze.HazeState
 import com.nuvio.app.isIos
@@ -199,11 +205,22 @@ fun ProfileSwitcherTab(
         }
     }
 
+    val triggerSource = remember { MutableInteractionSource() }
+    val switcher = if (isDesktopPlatform && expandOnClick) {
+        if (profiles.isEmpty()) {
+            Modifier.focusProperties { canFocus = false }
+        } else {
+            val label = stringResource(Res.string.compose_settings_root_switch_profile_title)
+            Modifier.kinoFocusRing(triggerSource, 14.dp).semantics { contentDescription = label }
+        }
+    } else Modifier
     Box(
         modifier = modifier
+            .then(switcher)
             .onGloballyPositioned { triggerCoordinates = it }
             .clickable(
-                interactionSource = remember { MutableInteractionSource() },
+                interactionSource = triggerSource,
+                role = Role.Button,
                 indication = null,
                 onClick = {
                     if (expandOnClick && profiles.isNotEmpty()) {
