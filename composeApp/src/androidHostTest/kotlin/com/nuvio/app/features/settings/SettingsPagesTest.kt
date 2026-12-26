@@ -240,12 +240,12 @@ class SettingsPagesTest {
                 "playback-custom-buffers" to SettingsPage.PlaybackBuffer,
                 "liquid-glass" to SettingsPage.Layout,
                 "navigation-bar" to SettingsPage.Layout,
-                "app-icon" to SettingsPage.Appearance,
                 "catalogs" to SettingsPage.Catalogs,
                 "catalogs-follow-addons-order" to SettingsPage.Catalogs,
             ).forEach { (key, page) ->
                 assertEquals(SettingsSearchTarget.Page(page), entries.single { it.key == key }.target)
             }
+            assertTrue(entries.none { it.key == "app-icon" })
             assertEquals("Services", entries.single { it.key == "tracking" }.category)
             assertEquals(SettingsSearchTarget.Collections, entries.single { it.key == "collections" }.target)
             assertEquals("Content & Discovery", entries.single { it.key == "collections" }.page)
