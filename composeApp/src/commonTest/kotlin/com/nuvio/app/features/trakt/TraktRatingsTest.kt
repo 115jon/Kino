@@ -148,6 +148,23 @@ class TraktRatingsTest {
     }
 
     @Test
+    fun lateRatingConfirmationCannotChangeTheNextSession() = runBlocking {
+        seed()
+        respond = {
+            TraktSyncRepository.clearCurrentProfile()
+            seed(shawshankRating)
+            response("""{"added":{"movies":1}}""")
+        }
+
+        val result = TraktRatings.rate(1, movie(), 5)
+
+        assertEquals(1, requests.size)
+        assertFalse(result.isComplete)
+        assertEquals(9.0, TraktRatings.rating(movie()))
+        assertEquals(listOf(shawshankRating), store.stored()?.ratings)
+    }
+
+    @Test
     fun `removing a rating clears it`() = runBlocking {
         seed(shawshankRating)
         respond = { response("""{"deleted":{"movies":1}}""") }

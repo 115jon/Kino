@@ -144,12 +144,14 @@ internal object TraktScrobbleRepository : TrackingScrobbler {
         ) {
             return
         }
+        val session = TraktSyncRepository.currentSession()
         val item = buildItem(event.media) ?: return
         val written = sendScrobble(
             profileId = profileId,
             action = action.wireValue,
             item = item,
             progressPercent = event.progressPercent.toFloat(),
+            session = session,
         )
         if (completesPlayback && written && event.playbackId != 0L) {
             lastCompletedPlaybackId = event.playbackId
@@ -259,6 +261,7 @@ internal object TraktScrobbleRepository : TrackingScrobbler {
         action: String,
         item: TraktScrobbleItem,
         progressPercent: Float,
+        session: TraktSyncSession = TraktSyncRepository.currentSession(),
     ): Boolean {
         if (ProfileRepository.activeProfileId != profileId) return false
         val headers = authorizedHeaders() ?: return false
@@ -294,6 +297,7 @@ internal object TraktScrobbleRepository : TrackingScrobbler {
         var wasSent = false
         var resultAction: String? = null
         for (attempt in 1..attempts) {
+            if (!TraktSyncRepository.isCurrent(session)) return false
             val response = runCatching {
                 http.send("POST", url, requestHeaders, requestBody)
             }.onFailure { error ->
@@ -353,7 +357,7 @@ internal object TraktScrobbleRepository : TrackingScrobbler {
             return false
         }
 
-        if (!wasSent) return false
+        if (!wasSent || !TraktSyncRepository.isCurrent(session)) return false
 
         lastScrobbleStamp = ScrobbleStamp(
             profileId = profileId,
@@ -364,7 +368,7 @@ internal object TraktScrobbleRepository : TrackingScrobbler {
         )
 
         if (action == "stop") {
-            runCatching { commitStop(item, resultAction, clampedProgress) }
+            runCatching { commitStop(session, item, resultAction, clampedProgress) }
                 .onFailure { error ->
                     if (error is CancellationException) throw error
                     log.w { "Failed to commit Trakt scrobble stop: ${error.message}" }
@@ -373,15 +377,20 @@ internal object TraktScrobbleRepository : TrackingScrobbler {
         return true
     }
 
-    private suspend fun commitStop(item: TraktScrobbleItem, resultAction: String?, progress: Float) {
+    private suspend fun commitStop(
+        session: TraktSyncSession,
+        item: TraktScrobbleItem,
+        resultAction: String?,
+        progress: Float,
+    ) {
         val now = TraktPlatformClock.nowEpochMs()
         val receipt = when (resultAction) {
             "scrobble" -> item.watchedReceipt(now)
             "pause" -> item.pausedReceipt(progress, now)
             else -> null
         }
-        receipt?.let { TraktSyncRepository.commit(it) }
-        TraktSyncRepository.refreshAsync(TrackingRefreshIntent.INVALIDATED)
+        receipt?.let { TraktSyncRepository.commit(it, session) }
+        TraktSyncRepository.refreshAsync(TrackingRefreshIntent.INVALIDATED, session)
     }
 
     private fun TraktScrobbleItem.watchedReceipt(nowMs: Long): TraktMutationReceipt? = when (this) {

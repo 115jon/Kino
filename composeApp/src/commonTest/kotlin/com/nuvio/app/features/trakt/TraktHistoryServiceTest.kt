@@ -151,6 +151,22 @@ class TraktHistoryServiceTest {
     }
 
     @Test
+    fun confirmationAfterAccountResetCannotMarkTheNextAccountsMovieWatched() = runBlocking {
+        seed(syncedSnapshot())
+        respond = {
+            TraktSyncRepository.clearLocalState()
+            seed(syncedSnapshot())
+            response("""{"added":{"movies":1,"episodes":0}}""")
+        }
+
+        TraktHistoryService.addToHistory(listOf(movieItem()))
+
+        assertEquals(1, requests.size)
+        assertTrue(TraktSyncRepository.projection.value.watchedMovieIds.isEmpty())
+        assertTrue(store.stored()!!.watchedMovies.isEmpty())
+    }
+
+    @Test
     fun `an item without a time is written as watched now`() = runBlocking {
         seed(syncedSnapshot())
         respond = { response("""{"added":{"movies":1,"episodes":0}}""") }

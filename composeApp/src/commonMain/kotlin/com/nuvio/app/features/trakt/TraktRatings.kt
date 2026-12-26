@@ -78,11 +78,13 @@ internal object TraktRatings : TrackingRatingProvider {
 
     override suspend fun rate(profileId: Int, media: TrackingMediaReference, rating: Int?): TrackingMutationResult {
         if (profileId != ProfileRepository.activeProfileId) return notFound()
-        TraktSyncRepository.awaitLoaded()
+        val session = TraktSyncRepository.currentSession()
+        TraktSyncRepository.awaitLoaded(session)
         val ids = media.traktIds() ?: return notFound()
         val type = media.ratingType()
         val episode = if (type == TraktRatingType.EPISODE) resolveTraktEpisode(media) ?: return notFound() else null
         val authorization = TraktHistoryService.headers() ?: return notFound()
+        if (!TraktSyncRepository.isCurrent(session)) return notFound()
         val path = if (rating == null) "/sync/ratings/remove" else "/sync/ratings"
         val body = json.encodeToString(ratingRequest(type, ids.toDto(), rating, episode))
         val response = try {
@@ -104,7 +106,7 @@ internal object TraktRatings : TrackingRatingProvider {
         val succeeded = response.status in 200..299 &&
             result?.notFound.isEmpty() &&
             (rating == null || (counts?.movies ?: 0) + (counts?.shows ?: 0) + (counts?.episodes ?: 0) > 0)
-        if (!succeeded) return notFound()
+        if (!succeeded || !TraktSyncRepository.isCurrent(session)) return notFound()
         TraktSyncRepository.commit(
             TraktMutationReceipt.RatingChanged(
                 type = type,
@@ -114,8 +116,9 @@ internal object TraktRatings : TrackingRatingProvider {
                 season = episode?.first,
                 number = episode?.second,
             ),
+            session,
         )
-        TraktSyncRepository.refreshAsync(TrackingRefreshIntent.INVALIDATED)
+        TraktSyncRepository.refreshAsync(TrackingRefreshIntent.INVALIDATED, session)
         return TrackingMutationResult(attemptedCount = 1)
     }
 
