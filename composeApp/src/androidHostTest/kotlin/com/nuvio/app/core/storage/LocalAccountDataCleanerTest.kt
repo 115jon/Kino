@@ -3,6 +3,12 @@ package com.nuvio.app.core.storage
 import android.app.Application
 import android.content.Context
 import android.content.SharedPreferences
+import com.nuvio.app.core.poster.CustomPosterUrlRepository
+import com.nuvio.app.core.poster.CustomPosterUrlStorage
+import com.nuvio.app.features.search.SearchHistoryRepository
+import com.nuvio.app.features.search.SearchHistoryStorage
+import com.nuvio.app.features.tmdb.TmdbSettingsRepository
+import com.nuvio.app.features.tmdb.TmdbSettingsStorage
 import com.nuvio.app.features.tracking.WatchProgressSource
 import com.nuvio.app.features.watchprogress.CachedNextUpItem
 import com.nuvio.app.features.watchprogress.ContinueWatchingEnrichmentCache
@@ -39,6 +45,36 @@ class LocalAccountDataCleanerTest {
     fun clearState() {
         ContinueWatchingEnrichmentCache.clearLocalState()
         preferences.edit().clear().commit()
+    }
+
+    @Test
+    fun wipeClearsProfileDataWithoutRemovingDeviceIdentity() {
+        val context = RuntimeEnvironment.getApplication()
+        CustomPosterUrlStorage.initialize(context)
+        TmdbSettingsStorage.initialize(context)
+        SearchHistoryStorage.initialize(context)
+        CustomPosterUrlStorage.savePattern("old pattern")
+        CustomPosterUrlRepository.onProfileChanged()
+        TmdbSettingsStorage.saveApiKey("old account")
+        TmdbSettingsRepository.onProfileChanged()
+        SearchHistoryRepository.recordSearch("old search")
+        val device = context.getSharedPreferences("nuvio_sync_client_identity", Context.MODE_PRIVATE)
+        device.edit().putString("client", "device").apply()
+        assertEquals("old pattern", CustomPosterUrlRepository.pattern.value)
+        assertEquals("old account", TmdbSettingsRepository.snapshot().apiKey)
+        assertEquals(listOf("old search"), SearchHistoryRepository.uiState.value)
+
+        LocalAccountDataCleaner.wipePlatformStorage()
+
+        assertEquals("", CustomPosterUrlRepository.pattern.value)
+        assertEquals("", TmdbSettingsRepository.uiState.value.apiKey)
+        assertTrue(SearchHistoryRepository.uiState.value.isEmpty())
+        CustomPosterUrlRepository.ensureLoaded()
+        SearchHistoryRepository.ensureLoaded()
+        assertEquals("", CustomPosterUrlRepository.pattern.value)
+        assertEquals("", TmdbSettingsRepository.snapshot().apiKey)
+        assertTrue(SearchHistoryRepository.uiState.value.isEmpty())
+        assertEquals("device", device.getString("client", null))
     }
 
     @Test

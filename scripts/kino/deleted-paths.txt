@@ -1,7 +1,11 @@
+CODE_OF_CONDUCT.md
+CONTRIBUTING.md
+FUNDING.yml
 .github/CODE_OF_CONDUCT.md
 .github/CONTRIBUTING.md
 .github/FUNDING.yml
 .github/ISSUE_TEMPLATE
+.github/scripts/triage*.js
 .github/workflows/close-stale-issues.yml
 .github/workflows/close-unlabeled-issues.yml
 .github/workflows/discontinue-legacy-main.yml
@@ -11,11 +15,9 @@
 .github/workflows/stale-needs-info.yml
 .github/workflows/triage-needs-info.yml
 .github/workflows/update-store-source.yml
-CODE_OF_CONDUCT.md
-CONTRIBUTING.md
-FUNDING.yml
 iosApp/Configuration/Version.xcconfig
 libass-android
 scripts/update-store-source.py
-vendor/TorrServer
+store-beta.json
 vendor/quickjs-kt
+vendor/TorrServer

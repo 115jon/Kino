@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -58,6 +59,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.material.icons.automirrored.rounded.Toc
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -129,10 +134,13 @@ internal fun PlayerControlsShell(
     onResizeModeClick: () -> Unit,
     onSpeedClick: () -> Unit,
     onSubtitleClick: () -> Unit,
+    onSubtitleLongClick: () -> Unit = {},
     onAudioClick: () -> Unit,
     onVideoSettingsClick: (() -> Unit)? = null,
     onSourcesClick: (() -> Unit)? = null,
     onEpisodesClick: (() -> Unit)? = null,
+    chapters: List<PlayerChapter> = emptyList(),
+    onChaptersClick: (() -> Unit)? = null,
     onOpenInExternalPlayer: (() -> Unit)? = null,
     onSubmitIntroClick: (() -> Unit)? = null,
     onSwitchEngineClick: (() -> Unit)? = null,
@@ -172,9 +180,12 @@ internal fun PlayerControlsShell(
             onScrubChange = onScrubChange,
             onScrubFinished = onScrubFinished,
             onSubtitleClick = onSubtitleClick,
+            onSubtitleLongClick = onSubtitleLongClick,
             onAudioClick = onAudioClick,
             onSourcesClick = onSourcesClick,
             onEpisodesClick = onEpisodesClick,
+            onChaptersClick = onChaptersClick,
+            chapters = chapters,
             onSpeedClick = onSpeedClick,
             onResizeModeClick = onResizeModeClick,
             onVideoSettingsClick = onVideoSettingsClick,
@@ -327,9 +338,12 @@ internal fun PlayerControlsShell(
                     onResizeModeClick = onResizeModeClick,
                     onSpeedClick = onSpeedClick,
                     onSubtitleClick = onSubtitleClick,
+                    onSubtitleLongClick = onSubtitleLongClick,
                     onAudioClick = onAudioClick,
                     onSourcesClick = onSourcesClick,
                     onEpisodesClick = onEpisodesClick,
+                    chapters = chapters,
+                    onChaptersClick = onChaptersClick,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
@@ -357,6 +371,7 @@ internal fun PlayerControlsShell(
                             badges = badges,
                         )
                     }
+                    PlayerChapterTitle(chapters = chapters, positionMs = displayedPositionMs)
                     PlayerTimeline(
                         snapshot = playbackSnapshot,
                         displayedPositionMs = displayedPositionMs,
@@ -365,6 +380,7 @@ internal fun PlayerControlsShell(
                             onInteraction()
                             onScrubFinished(it)
                         },
+                        chapters = chapters,
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(modifier = Modifier.weight(1f)) {
@@ -376,9 +392,11 @@ internal fun PlayerControlsShell(
                                 metrics = metrics,
                                 resizeMode = resizeMode,
                                 onSubtitleClick = onSubtitleClick,
+                                onSubtitleLongClick = onSubtitleLongClick,
                                 onAudioClick = onAudioClick,
                                 onSourcesClick = onSourcesClick,
                                 onEpisodesClick = onEpisodesClick,
+                                onChaptersClick = onChaptersClick,
                                 onNextEpisodeClick = onNextEpisodeClick,
                                 onSpeedClick = onSpeedClick,
                                 onResizeModeClick = onResizeModeClick,
@@ -730,9 +748,12 @@ private fun ProgressControls(
     onResizeModeClick: () -> Unit,
     onSpeedClick: () -> Unit,
     onSubtitleClick: () -> Unit,
+    onSubtitleLongClick: () -> Unit,
     onAudioClick: () -> Unit,
     onSourcesClick: (() -> Unit)? = null,
     onEpisodesClick: (() -> Unit)? = null,
+    chapters: List<PlayerChapter> = emptyList(),
+    onChaptersClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val aspectRatioPainter = appIconPainter(AppIconResource.PlayerAspectRatio)
@@ -750,6 +771,7 @@ private fun ProgressControls(
             metrics = metrics,
             onScrubChange = onScrubChange,
             onScrubFinished = onScrubFinished,
+            chapters = chapters,
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -783,12 +805,20 @@ private fun ProgressControls(
                         label = stringResource(Res.string.compose_player_subs),
                         painter = subtitlesPainter,
                         onClick = onSubtitleClick,
+                        onLongClick = onSubtitleLongClick,
                     )
                     PlayerActionPillButton(
                         label = stringResource(Res.string.compose_player_audio),
                         painter = audioPainter,
                         onClick = onAudioClick,
                     )
+                    if (onChaptersClick != null) {
+                        PlayerActionPillButton(
+                            label = stringResource(Res.string.compose_player_chapters),
+                            icon = Icons.AutoMirrored.Rounded.Toc,
+                            onClick = onChaptersClick,
+                        )
+                    }
                     if (onSourcesClick != null) {
                         PlayerActionPillButton(
                             label = stringResource(Res.string.compose_player_sources),
@@ -818,6 +848,7 @@ private fun TimelineProgressControls(
     metrics: PlayerLayoutMetrics,
     onScrubChange: (Long) -> Unit,
     onScrubFinished: (Long) -> Unit,
+    chapters: List<PlayerChapter> = emptyList(),
 ) {
     var dragPositionMs by remember(timelineIdentity) { mutableStateOf<Long?>(null) }
     var pendingSeekPositionMs by remember(timelineIdentity) { mutableStateOf<Long?>(null) }
@@ -875,39 +906,30 @@ private fun TimelineProgressControls(
     val displayedPositionMs = (dragPositionMs ?: pendingSeekPositionMs ?: animatedPositionMs)
         .coerceIn(0L, durationMs)
 
-    Slider(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(metrics.sliderTouchHeight)
-            .graphicsLayer(scaleY = metrics.sliderScaleY),
-        value = displayedPositionMs.toFloat(),
-        onValueChange = { value ->
-            val positionMs = value.toLong().coerceIn(0L, durationMs)
+    PlayerChapterTitle(
+        chapters = chapters,
+        positionMs = displayedPositionMs,
+        modifier = Modifier.padding(horizontal = 14.dp),
+    )
+    PlayerSeekBar(
+        durationMs = durationMs,
+        displayedPositionMs = displayedPositionMs,
+        metrics = metrics,
+        onScrubChange = { positionMs ->
             pendingSeekPositionMs = null
             pendingSeekStartedAt = null
             dragPositionMs = positionMs
             onScrubChange(positionMs)
         },
-        onValueChangeFinished = {
+        onScrubFinished = {
             timelineScrubCommitTarget(dragPositionMs, durationMs)?.let { positionMs ->
                 pendingSeekPositionMs = positionMs
                 pendingSeekStartedAt = TimeSource.Monotonic.markNow()
                 onScrubFinished(positionMs)
             }
         },
-        valueRange = 0f..durationMs.toFloat(),
+        chapters = chapters,
     )
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 14.dp)
-            .padding(top = 4.dp, bottom = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        TimePill(text = formatPlaybackTime(displayedPositionMs), fontSize = metrics.timeSize)
-        TimePill(text = formatPlaybackTime(durationMs), fontSize = metrics.timeSize)
-    }
 }
 
 @Composable
@@ -918,6 +940,7 @@ internal fun PlayerSeekBar(
     onScrubChange: (Long) -> Unit,
     onScrubFinished: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    chapters: List<PlayerChapter> = emptyList(),
 ) {
     val seekDurationMs = durationMs.coerceAtLeast(1L)
     val seekDescription = stringResource(Res.string.player_seek_position)
@@ -934,7 +957,7 @@ internal fun PlayerSeekBar(
             onValueChange = { value -> onScrubChange(value.toLong()) },
             onValueChangeFinished = { onScrubFinished(displayedPositionMs.coerceIn(0L, seekDurationMs)) },
             enabled = durationMs > 0L,
-            track = { sliderState -> PlayerProgressTrack(sliderState) },
+            track = { sliderState -> PlayerProgressTrack(sliderState, chapters, durationMs) },
         )
         Row(
             modifier = Modifier
@@ -951,7 +974,11 @@ internal fun PlayerSeekBar(
 }
 
 @Composable
-private fun PlayerProgressTrack(sliderState: SliderState) {
+private fun PlayerProgressTrack(
+    sliderState: SliderState,
+    chapters: List<PlayerChapter> = emptyList(),
+    durationMs: Long = 0L,
+) {
     val palette = MaterialTheme.themePalette
     val inactiveTrackColors = SliderDefaults.colors(
         activeTrackColor = Color.Transparent,
@@ -964,7 +991,22 @@ private fun PlayerProgressTrack(sliderState: SliderState) {
         disabledInactiveTrackColor = Color.Transparent,
     )
 
-    Box {
+    Box(
+        modifier = Modifier.drawWithContent {
+            drawContent()
+            if (durationMs <= 0L) return@drawWithContent
+            val markWidth = 2.dp.toPx()
+            chapters.forEach { chapter ->
+                val fraction = chapter.startMs.toFloat() / durationMs
+                if (fraction <= 0f || fraction >= 1f) return@forEach
+                drawRect(
+                    color = Color.Black.copy(alpha = 0.6f),
+                    topLeft = Offset(size.width * fraction - markWidth / 2f, 0f),
+                    size = Size(markWidth, size.height),
+                )
+            }
+        },
+    ) {
         SliderDefaults.Track(
             sliderState = sliderState,
             colors = inactiveTrackColors,
@@ -1124,12 +1166,19 @@ private fun PlayerActionPillButton(
     onClick: () -> Unit,
     icon: ImageVector? = null,
     painter: Painter? = null,
+    onLongClick: (() -> Unit)? = null,
 ) {
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(22.dp))
-            .padding(horizontal = 12.dp, vertical = 12.dp)
-            .clickable(onClick = onClick),
+            .then(
+                if (onLongClick != null) {
+                    Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                } else {
+                    Modifier.clickable(onClick = onClick)
+                },
+            )
+            .padding(horizontal = 12.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

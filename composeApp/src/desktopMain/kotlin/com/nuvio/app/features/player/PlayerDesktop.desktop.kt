@@ -98,6 +98,37 @@ internal actual object PlayerSettingsStorage {
     private const val iosContrastKey = "ios_contrast"
     private const val iosSaturationKey = "ios_saturation"
     private const val iosGammaKey = "ios_gamma"
+    private val syncedBooleanKeys = listOf(
+        "show_player_loading_status",
+        "pause_overlay_enabled",
+        "auto_skip_movie_credits",
+        "auto_skip_post_credits",
+        "preload_next_episode_sources",
+        "auto_switch_playback_engine_on_error",
+        "stream_auto_play_fallback_on_failure",
+        "remember_brightness",
+        "android_exo_chapters_enabled",
+        "chapter_title_enabled",
+        "remember_audio_delay_per_device",
+        "persist_audio_amplification",
+        "downmix_enabled",
+        "maintain_original_audio_on_downmix",
+        "still_watching_enabled",
+    )
+    private val syncedIntKeys = listOf(
+        "stream_auto_play_fallback_max_sources",
+        "stream_auto_play_fallback_startup_timeout_seconds",
+        "audio_amplification_db",
+        "center_mix_level_db",
+        "still_watching_episode_threshold",
+    )
+    private val syncedStringKeys = listOf(
+        "subtitle_appearance",
+        "subtitle_ass_style",
+        "audio_output_channels",
+        "night_mode",
+    )
+    private const val autoSkipSegmentTypesKey = "auto_skip_segment_types"
     private val syncKeys = listOf(
         showLoadingOverlayKey,
         showParentalGuideKey,
@@ -169,7 +200,7 @@ internal actual object PlayerSettingsStorage {
         iosContrastKey,
         iosSaturationKey,
         iosGammaKey,
-    )
+    ) + syncedBooleanKeys + syncedIntKeys + syncedStringKeys + autoSkipSegmentTypesKey
 
     actual fun loadShowLoadingOverlay(): Boolean? = loadBoolean(showLoadingOverlayKey)
 
@@ -689,10 +720,10 @@ internal actual object PlayerSettingsStorage {
         saveBoolean("auto_skip_movie_credits", enabled)
     }
 
-    actual fun loadAutoSkipSegmentTypes(): Set<String>? = loadStringSet("auto_skip_segment_types")
+    actual fun loadAutoSkipSegmentTypes(): Set<String>? = loadStringSet(autoSkipSegmentTypesKey)
 
     actual fun saveAutoSkipSegmentTypes(types: Set<String>) {
-        saveStringSet("auto_skip_segment_types", types)
+        saveStringSet(autoSkipSegmentTypesKey, types)
     }
 
     actual fun loadAutoSkipPostCredits(): Boolean? = loadBoolean("auto_skip_post_credits")
@@ -717,6 +748,126 @@ internal actual object PlayerSettingsStorage {
 
     actual fun savePendingExternalPlayback(value: String?) {
         saveNullableString("pending_external_playback", value)
+    }
+
+    actual fun loadAutoSwitchPlaybackEngineOnError(): Boolean? = loadBoolean("auto_switch_playback_engine_on_error")
+
+    actual fun saveAutoSwitchPlaybackEngineOnError(enabled: Boolean) {
+        saveBoolean("auto_switch_playback_engine_on_error", enabled)
+    }
+
+    actual fun loadStreamAutoPlayFallbackOnFailure(): Boolean? = loadBoolean("stream_auto_play_fallback_on_failure")
+
+    actual fun saveStreamAutoPlayFallbackOnFailure(enabled: Boolean) {
+        saveBoolean("stream_auto_play_fallback_on_failure", enabled)
+    }
+
+    actual fun loadStreamAutoPlayFallbackMaxSources(): Int? = loadInt("stream_auto_play_fallback_max_sources")
+
+    actual fun saveStreamAutoPlayFallbackMaxSources(count: Int) {
+        saveInt("stream_auto_play_fallback_max_sources", count)
+    }
+
+    actual fun loadStreamAutoPlayFallbackStartupTimeoutSeconds(): Int? = loadInt("stream_auto_play_fallback_startup_timeout_seconds")
+
+    actual fun saveStreamAutoPlayFallbackStartupTimeoutSeconds(seconds: Int) {
+        saveInt("stream_auto_play_fallback_startup_timeout_seconds", seconds)
+    }
+
+    actual fun loadRememberBrightness(): Boolean? = loadBoolean("remember_brightness")
+
+    actual fun saveRememberBrightness(enabled: Boolean) {
+        saveBoolean("remember_brightness", enabled)
+    }
+
+    actual fun loadSubtitleAppearance(): String? = loadString("subtitle_appearance")
+
+    actual fun saveSubtitleAppearance(value: String) {
+        saveString("subtitle_appearance", value)
+    }
+
+    actual fun loadAssSubtitleStyle(): String? = loadString("subtitle_ass_style")
+
+    actual fun saveAssSubtitleStyle(value: String) {
+        saveString("subtitle_ass_style", value)
+    }
+
+    actual fun loadAndroidExoChaptersEnabled(): Boolean? = loadBoolean("android_exo_chapters_enabled")
+
+    actual fun saveAndroidExoChaptersEnabled(enabled: Boolean) {
+        saveBoolean("android_exo_chapters_enabled", enabled)
+    }
+
+    actual fun loadChapterTitleEnabled(): Boolean? = loadBoolean("chapter_title_enabled")
+
+    actual fun saveChapterTitleEnabled(enabled: Boolean) {
+        saveBoolean("chapter_title_enabled", enabled)
+    }
+
+    actual fun loadRememberAudioDelayPerDevice(): Boolean? = loadBoolean("remember_audio_delay_per_device")
+
+    actual fun saveRememberAudioDelayPerDevice(enabled: Boolean) {
+        saveBoolean("remember_audio_delay_per_device", enabled)
+    }
+
+    actual fun loadPersistAudioAmplification(): Boolean? = loadBoolean("persist_audio_amplification")
+
+    actual fun savePersistAudioAmplification(enabled: Boolean) {
+        saveBoolean("persist_audio_amplification", enabled)
+    }
+
+    actual fun loadAudioAmplificationDb(): Int? = loadInt("audio_amplification_db")
+
+    actual fun saveAudioAmplificationDb(db: Int) {
+        saveInt("audio_amplification_db", db)
+    }
+
+    actual fun loadDownmixEnabled(): Boolean? = loadBoolean("downmix_enabled")
+
+    actual fun saveDownmixEnabled(enabled: Boolean) {
+        saveBoolean("downmix_enabled", enabled)
+    }
+
+    actual fun loadAudioOutputChannels(): String? = loadString("audio_output_channels")
+
+    actual fun saveAudioOutputChannels(value: String) {
+        saveString("audio_output_channels", value)
+    }
+
+    actual fun loadMaintainOriginalAudioOnDownmix(): Boolean? = loadBoolean("maintain_original_audio_on_downmix")
+
+    actual fun saveMaintainOriginalAudioOnDownmix(enabled: Boolean) {
+        saveBoolean("maintain_original_audio_on_downmix", enabled)
+    }
+
+    actual fun loadCenterMixLevelDb(): Int? = loadInt("center_mix_level_db")
+
+    actual fun saveCenterMixLevelDb(db: Int) {
+        saveInt("center_mix_level_db", db)
+    }
+
+    actual fun loadNightMode(): String? = loadString("night_mode")
+
+    actual fun saveNightMode(value: String) {
+        saveString("night_mode", value)
+    }
+
+    actual fun loadStillWatchingEnabled(): Boolean? = loadBoolean("still_watching_enabled")
+
+    actual fun saveStillWatchingEnabled(enabled: Boolean) {
+        saveBoolean("still_watching_enabled", enabled)
+    }
+
+    actual fun loadStillWatchingEpisodeThreshold(): Int? = loadInt("still_watching_episode_threshold")
+
+    actual fun saveStillWatchingEpisodeThreshold(threshold: Int) {
+        saveInt("still_watching_episode_threshold", threshold)
+    }
+
+    actual fun loadLibassRenderMode(): String? = loadString("libass_render_mode")
+
+    actual fun saveLibassRenderMode(mode: String) {
+        saveString("libass_render_mode", mode)
     }
 
     actual fun exportToSyncPayload(): JsonObject = buildJsonObject {
@@ -800,6 +951,10 @@ internal actual object PlayerSettingsStorage {
         loadIosContrast()?.let { put(iosContrastKey, encodeSyncInt(it)) }
         loadIosSaturation()?.let { put(iosSaturationKey, encodeSyncInt(it)) }
         loadIosGamma()?.let { put(iosGammaKey, encodeSyncInt(it)) }
+        syncedBooleanKeys.forEach { key -> loadBoolean(key)?.let { put(key, encodeSyncBoolean(it)) } }
+        syncedIntKeys.forEach { key -> loadInt(key)?.let { put(key, encodeSyncInt(it)) } }
+        syncedStringKeys.forEach { key -> loadString(key)?.let { put(key, encodeSyncString(it)) } }
+        loadAutoSkipSegmentTypes()?.let { put(autoSkipSegmentTypesKey, encodeSyncStringSet(it)) }
     }
 
     actual fun replaceFromSyncPayload(payload: JsonObject) {
@@ -879,6 +1034,10 @@ internal actual object PlayerSettingsStorage {
         payload.decodeSyncInt(iosContrastKey)?.let(::saveIosContrast)
         payload.decodeSyncInt(iosSaturationKey)?.let(::saveIosSaturation)
         payload.decodeSyncInt(iosGammaKey)?.let(::saveIosGamma)
+        syncedBooleanKeys.forEach { key -> payload.decodeSyncBoolean(key)?.let { saveBoolean(key, it) } }
+        syncedIntKeys.forEach { key -> payload.decodeSyncInt(key)?.let { saveInt(key, it) } }
+        syncedStringKeys.forEach { key -> payload.decodeSyncString(key)?.let { saveString(key, it) } }
+        payload.decodeSyncStringSet(autoSkipSegmentTypesKey)?.let(::saveAutoSkipSegmentTypes)
     }
 
     private fun scopedKey(baseKey: String): String = ProfileScopedKey.of(baseKey)

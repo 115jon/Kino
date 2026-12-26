@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.nuvio.app.features.calendar.CalendarRepository
 import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.watchprogress.ContinueWatchingEnrichmentCache
 import com.nuvio.app.features.watchprogress.WatchProgressRepository
@@ -63,6 +64,9 @@ internal fun LazyListScope.advancedSettingsContent(
                         if (!cleared) {
                             ContinueWatchingEnrichmentCache.clearAll(ProfileRepository.activeProfileId)
                             cleared = true
+                            scope.launch {
+                                CalendarRepository.expireAll()
+                            }
                             scope.launch {
                                 WatchProgressRepository.clearLocalAndForceSnapshotRefreshFromServer(
                                     ProfileRepository.activeProfileId,

@@ -32,6 +32,7 @@ internal data class HomeHeroState(
     val items: List<MetaPreview>,
     val showImdbRating: Boolean,
     val showMdbListRatings: Boolean,
+    val ratingOrder: List<String> = MdbListMetadataService.PROVIDER_PRIORITY_ORDER,
 )
 
 internal data class HomeHeroMeta(
@@ -126,6 +127,24 @@ internal fun MetaPreview.withHeroMeta(meta: HomeHeroMeta): MetaPreview {
 }
 
 @Composable
+internal fun HomeHeroMetaLoadEffect(items: List<MetaPreview>) {
+    val mdbListSettings by remember {
+        MdbListSettingsRepository.ensureLoaded()
+        MdbListSettingsRepository.uiState
+    }.collectAsStateWithLifecycle()
+    val tmdbSettings by remember {
+        TmdbSettingsRepository.ensureLoaded()
+        TmdbSettingsRepository.uiState
+    }.collectAsStateWithLifecycle()
+    val showMdbListRatings = mdbListSettings.isActive && mdbListSettings.showOnHero
+
+    LaunchedEffect(items, mdbListSettings, tmdbSettings) {
+        delay(LOAD_DEBOUNCE_MS)
+        HomeHeroMetaRepository.load(items, mdbListSettings.takeIf { showMdbListRatings })
+    }
+}
+
+@Composable
 internal fun rememberHomeHeroState(items: List<MetaPreview>): HomeHeroState {
     val mdbListSettings by remember {
         MdbListSettingsRepository.ensureLoaded()
@@ -135,17 +154,8 @@ internal fun rememberHomeHeroState(items: List<MetaPreview>): HomeHeroState {
         MetaScreenSettingsRepository.ensureLoaded()
         MetaScreenSettingsRepository.uiState
     }.collectAsStateWithLifecycle()
-    val tmdbSettings by remember {
-        TmdbSettingsRepository.ensureLoaded()
-        TmdbSettingsRepository.uiState
-    }.collectAsStateWithLifecycle()
     val metas by HomeHeroMetaRepository.metas.collectAsStateWithLifecycle()
     val showMdbListRatings = mdbListSettings.isActive && mdbListSettings.showOnHero
-
-    LaunchedEffect(items, mdbListSettings, tmdbSettings) {
-        delay(LOAD_DEBOUNCE_MS)
-        HomeHeroMetaRepository.load(items, mdbListSettings.takeIf { showMdbListRatings })
-    }
 
     val heroItems = remember(items, metas) {
         items.map { item -> metas[item.stableKey()]?.let(item::withHeroMeta) ?: item }
@@ -154,6 +164,7 @@ internal fun rememberHomeHeroState(items: List<MetaPreview>): HomeHeroState {
         items = heroItems,
         showImdbRating = metaScreenSettings.showOverallRatings,
         showMdbListRatings = showMdbListRatings,
+        ratingOrder = mdbListSettings.ratingOrder,
     )
 }
 

@@ -22,6 +22,9 @@ internal actual object MdbListSettingsStorage {
     private const val useLetterboxdKey = "mdblist_use_letterboxd"
     private const val useAudienceKey = "mdblist_use_audience"
     private const val useMalKey = "mdblist_use_mal"
+    private const val showOnHeroKey = "mdblist_show_on_hero"
+    private const val legacyShowOnHeroKey = "show_on_hero"
+    private const val ratingOrderKey = "mdblist_rating_order"
     private val syncKeys = listOf(
         enabledKey,
         apiKey,
@@ -33,6 +36,9 @@ internal actual object MdbListSettingsStorage {
         useLetterboxdKey,
         useAudienceKey,
         useMalKey,
+        showOnHeroKey,
+        legacyShowOnHeroKey,
+        ratingOrderKey,
     )
 
     actual fun loadEnabled(): Boolean? = loadBoolean(enabledKey)
@@ -95,10 +101,16 @@ internal actual object MdbListSettingsStorage {
         saveBoolean(useMalKey, enabled)
     }
 
-    actual fun loadShowOnHero(): Boolean? = loadBoolean("show_on_hero")
+    actual fun loadRatingOrder(): String? = loadString(ratingOrderKey)
+
+    actual fun saveRatingOrder(order: String) {
+        saveString(ratingOrderKey, order)
+    }
+
+    actual fun loadShowOnHero(): Boolean? = loadBoolean(showOnHeroKey) ?: loadBoolean(legacyShowOnHeroKey)
 
     actual fun saveShowOnHero(enabled: Boolean) {
-        saveBoolean("show_on_hero", enabled)
+        saveBoolean(showOnHeroKey, enabled)
     }
 
     actual fun exportToSyncPayload(): JsonObject = buildJsonObject {
@@ -112,6 +124,8 @@ internal actual object MdbListSettingsStorage {
         loadUseLetterboxd()?.let { put(useLetterboxdKey, encodeSyncBoolean(it)) }
         loadUseAudience()?.let { put(useAudienceKey, encodeSyncBoolean(it)) }
         loadUseMal()?.let { put(useMalKey, encodeSyncBoolean(it)) }
+        loadShowOnHero()?.let { put(showOnHeroKey, encodeSyncBoolean(it)) }
+        loadRatingOrder()?.let { put(ratingOrderKey, encodeSyncString(it)) }
     }
 
     actual fun replaceFromSyncPayload(payload: JsonObject) {
@@ -127,7 +141,8 @@ internal actual object MdbListSettingsStorage {
         payload.decodeSyncBoolean(useLetterboxdKey)?.let(::saveUseLetterboxd)
         payload.decodeSyncBoolean(useAudienceKey)?.let(::saveUseAudience)
         payload.decodeSyncBoolean(useMalKey)?.let(::saveUseMal)
-
+        payload.decodeSyncBoolean(showOnHeroKey)?.let(::saveShowOnHero)
+        payload.decodeSyncString(ratingOrderKey)?.let(::saveRatingOrder)
     }
 
     private fun scopedKey(baseKey: String): String = ProfileScopedKey.of(baseKey)

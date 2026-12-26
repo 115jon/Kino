@@ -29,6 +29,13 @@ object SearchHistoryRepository {
         loadFromDisk()
     }
 
+    internal fun clearLocalState() {
+        hasLoaded = false
+        recentSearches = emptyList()
+        _enabled.value = true
+        publish()
+    }
+
     fun onProfileChanged() {
         loadFromDisk()
     }

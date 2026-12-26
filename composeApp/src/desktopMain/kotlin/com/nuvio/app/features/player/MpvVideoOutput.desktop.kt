@@ -36,6 +36,7 @@ internal val mpvEngineCommonOptions: List<MpvOption> = listOf(
     MpvOption("subs-match-os-language", "yes"),
     MpvOption("subs-fallback", "yes"),
     MpvOption("sub-ass-override", "force"),
+    MpvOption("sub-fonts-dir", SubtitleFontStorage.directory.toString()),
     MpvOption("hwdec", "auto-copy-safe"),
     MpvOption("target-colorspace-hint", "yes"),
     MpvOption("hdr-compute-peak", "yes"),

@@ -47,6 +47,9 @@ jobs:
           git show HEAD:scripts/kino/rebrand.mjs > "$tools/rebrand.mjs"
           git show HEAD:scripts/kino/deleted-paths.mjs > "$tools/deleted-paths.mjs"
           git show HEAD:scripts/kino/deleted-paths.txt > "$tools/deleted-paths.txt"
+          git show HEAD:scripts/kino/check-fork.mjs > "$tools/check-fork.mjs"
+          git show HEAD:scripts/kino/fork-manifest.json > "$tools/fork-manifest.json"
+          git show HEAD:scripts/kino/fork-symbols.mjs > "$tools/fork-symbols.mjs"
           git rev-parse HEAD > "$tools/baseline-sha"
 
       - name: Fetch upstream
@@ -109,7 +112,7 @@ jobs:
             echo
             sed 's/^/- `/; s/$/`/' "$RUNNER_TEMP/conflicts.txt"
             echo
-            echo "Follow Docs/operations/kino-upstream-sync.md to merge by hand."
+            echo "Follow docs/upstream-sync.md to merge by hand."
           } > "$body"
           number=$(gh issue list --state open --search "\"$ISSUE_TITLE\" in:title" --json number,title \
             --jq '.[] | select(.title == env.ISSUE_TITLE) | .number' | head -n 1)
@@ -121,6 +124,8 @@ jobs:
 
       - name: Rebrand and verify release state
         if: steps.merge.outputs.clean == 'true'
+        env:
+          UPSTREAM_SHA: ${{ steps.upstream.outputs.sha }}
         run: |
           tools="$RUNNER_TEMP/kino-tools"
           node "$tools/rebrand.mjs"
@@ -132,6 +137,10 @@ jobs:
           for platform in android desktop ios; do
             node "$tools/verify-release-state.mjs" --platform="$platform" --baseline-ref="$baseline_sha"
           done
+          {
+            node "$tools/check-fork.mjs" || true
+            node "$tools/fork-symbols.mjs" "$baseline_sha" "$UPSTREAM_SHA" || true
+          } > "$RUNNER_TEMP/fork-check.txt"
 
       - name: Push the sync branch and open a pull request
         if: steps.merge.outputs.clean == 'true'
@@ -142,11 +151,23 @@ jobs:
         run: |
           auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
           git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $auth" push origin "$BRANCH"
+          body="$RUNNER_TEMP/pull-request.md"
+          {
+            echo "Merges $BEHIND upstream commits up to \`$UPSTREAM_SHA\` without conflicts."
+            echo
+            echo "Kino checks:"
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/fork-check.txt"
+            echo '```'
+            echo
+            echo "Run the checks in docs/upstream-sync.md before merging."
+          } > "$body"
           gh pr create \
             --base main \
             --head "$BRANCH" \
             --title "chore(sync): merge upstream $UPSTREAM_BRANCH" \
-            --body "Merges $BEHIND upstream commits up to \`$UPSTREAM_SHA\` without conflicts. Run the verify steps in Docs/operations/kino-upstream-sync.md before merging."
+            --body-file "$body"
           number=$(gh issue list --state open --search "\"$ISSUE_TITLE\" in:title" --json number,title \
             --jq '.[] | select(.title == env.ISSUE_TITLE) | .number' | head -n 1)
           if [ -n "$number" ]; then

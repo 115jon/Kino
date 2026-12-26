@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Link
@@ -49,9 +50,10 @@ import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.compose_settings_category_about
 import nuvio.composeapp.generated.resources.compose_settings_page_account
 import nuvio.composeapp.generated.resources.compose_settings_page_advanced
-import nuvio.composeapp.generated.resources.compose_settings_page_appearance
+import nuvio.composeapp.generated.resources.settings_appearance_title
 import nuvio.composeapp.generated.resources.compose_settings_page_content_discovery
 import nuvio.composeapp.generated.resources.compose_settings_page_integrations
+import nuvio.composeapp.generated.resources.compose_settings_page_layout
 import nuvio.composeapp.generated.resources.compose_settings_page_notifications
 import nuvio.composeapp.generated.resources.compose_settings_page_playback
 import nuvio.composeapp.generated.resources.compose_settings_page_root
@@ -70,17 +72,18 @@ private val DesktopLandingPage = SettingsPage.Account
 private enum class DesktopSettingsEntry(
     val labelRes: StringResource,
     val icon: ImageVector,
-    val page: SettingsPage?,
+    val page: SettingsPage,
 ) {
     Account(Res.string.compose_settings_page_account, Icons.Rounded.AccountCircle, SettingsPage.Account),
-    Appearance(Res.string.compose_settings_page_appearance, Icons.Rounded.Palette, SettingsPage.Appearance),
+    Appearance(Res.string.settings_appearance_title, Icons.Rounded.Palette, SettingsPage.Appearance),
+    Layout(Res.string.compose_settings_page_layout, Icons.Rounded.GridView, SettingsPage.Layout),
     ContentDiscovery(Res.string.compose_settings_page_content_discovery, Icons.Rounded.Extension, SettingsPage.ContentDiscovery),
     Playback(Res.string.compose_settings_page_playback, Icons.Rounded.PlayArrow, SettingsPage.Playback),
     Integrations(Res.string.compose_settings_page_integrations, Icons.Rounded.Link, SettingsPage.Integrations),
     Tracking(Res.string.compose_settings_page_tracking, Icons.Default.Sync, SettingsPage.TraktAuthentication),
     Notifications(Res.string.compose_settings_page_notifications, Icons.Rounded.Notifications, SettingsPage.Notifications),
     Advanced(Res.string.compose_settings_page_advanced, Icons.Rounded.Tune, SettingsPage.Advanced),
-    About(Res.string.compose_settings_category_about, Icons.Rounded.Info, null),
+    About(Res.string.compose_settings_category_about, Icons.Rounded.Info, SettingsPage.About),
 }
 
 private fun SettingsPage.topLevelPage(): SettingsPage {
@@ -92,8 +95,8 @@ private fun SettingsPage.topLevelPage(): SettingsPage {
     }
 }
 
-internal fun SettingsPage.desktopDisplayedPage(category: SettingsCategory): SettingsPage =
-    if (settingsDesktopLayout && this == SettingsPage.Root && category != SettingsCategory.About) {
+internal fun SettingsPage.desktopDisplayedPage(): SettingsPage =
+    if (settingsDesktopLayout && this == SettingsPage.Root) {
         DesktopLandingPage
     } else {
         this
@@ -129,17 +132,13 @@ internal fun DesktopSettingsEscapeHandler(
 @Composable
 internal fun DesktopSettingsSidebar(
     page: SettingsPage,
-    activeCategory: SettingsCategory,
     onOpenPage: (SettingsPage) -> Unit,
-    onOpenAbout: () -> Unit,
     onSwitchProfile: (() -> Unit)?,
     onWatchParty: (() -> Unit)?,
 ) {
     val tokens = MaterialTheme.nuvio
-    val selectedEntry = when {
-        page == SettingsPage.Root && activeCategory == SettingsCategory.About -> DesktopSettingsEntry.About
-        else -> page.topLevelPage().let { top -> DesktopSettingsEntry.entries.firstOrNull { it.page == top } }
-    }
+    val topLevelPage = page.topLevelPage()
+    val selectedEntry = DesktopSettingsEntry.entries.firstOrNull { it.page == topLevelPage }
     Column(
         modifier = Modifier
             .width(DesktopSidebarWidth)
@@ -177,10 +176,7 @@ internal fun DesktopSettingsSidebar(
                     label = stringResource(entry.labelRes),
                     icon = entry.icon,
                     selected = entry == selectedEntry,
-                    onClick = {
-                        val target = entry.page
-                        if (target != null) onOpenPage(target) else onOpenAbout()
-                    },
+                    onClick = { onOpenPage(entry.page) },
                 )
             }
         }

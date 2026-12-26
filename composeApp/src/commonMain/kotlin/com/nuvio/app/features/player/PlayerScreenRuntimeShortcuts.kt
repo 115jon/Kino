@@ -23,7 +23,7 @@ internal fun PlayerScreenRuntime.handlePlayerShortcut(shortcut: PlayerShortcut):
         }
         is PlayerShortcut.Seek -> seekBy(shortcut.offsetMs)
         is PlayerShortcut.SeekToTenth -> seekToTenth(shortcut.tenth)
-        is PlayerShortcut.Volume -> changeVolumeBy(shortcut.delta)
+        is PlayerShortcut.Volume -> stepPlayerVolumeBy(shortcut.delta)
         PlayerShortcut.ToggleMute -> toggleMute()
         PlayerShortcut.ToggleFullscreen -> playerController?.toggleFullscreen()
         PlayerShortcut.NextEpisode -> if (canPlayNextEpisodeNow && !partyBlocksControl()) playNextEpisode()
@@ -100,7 +100,7 @@ private fun PlayerScreenRuntime.currentVolumeFraction(): Float {
     return if (level.isMuted) 0f else level.fraction
 }
 
-private fun PlayerScreenRuntime.changeVolumeBy(delta: Float) {
+private fun PlayerScreenRuntime.stepPlayerVolumeBy(delta: Float) {
     setVolumeLevel(currentVolumeFraction() + delta)
     showVolumeFeedback(volumeLevel)
 }
