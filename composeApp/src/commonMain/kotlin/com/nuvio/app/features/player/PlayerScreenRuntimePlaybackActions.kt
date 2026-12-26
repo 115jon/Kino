@@ -780,7 +780,7 @@ internal fun PlayerScreenRuntime.switchPlaybackEngine() {
 internal fun PlayerScreenRuntime.maybeFailoverPlaybackEngine(
     resolvedAutoEngine: AndroidPlaybackEngine?,
 ): Boolean {
-    if (!playerSettingsUiState.autoSwitchPlaybackEngineOnError) return false
+    if (!playerSettingsUiState.engineFailoverEnabled) return false
     if (engineFailoverDisarmed) return false
     val sourceIdentity = activePlaybackIdentity
     if (engineFailoverSourceIdentity == sourceIdentity) return false

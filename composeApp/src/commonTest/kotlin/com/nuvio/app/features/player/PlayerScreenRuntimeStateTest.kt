@@ -25,6 +25,65 @@ class PlayerScreenRuntimeStateTest {
     }
 
     @Test
+    fun singleEnginePlatformsDoNotConsumeStartupOrPlaybackErrors() {
+        if (supportsPlaybackEngineSwitch) return
+        for (loaded in listOf(false, true)) {
+            val runtime = PlayerScreenRuntime(testPlayerScreenArgs())
+            runtime.initialLoadCompleted = loaded
+            assertFalse(runtime.playerSettingsUiState.engineFailoverEnabled)
+            assertFalse(runtime.maybeFailoverPlaybackEngine(AndroidPlaybackEngine.ExoPlayer))
+            assertNull(runtime.playbackEngineOverride)
+            assertFalse(runtime.engineFailoverTriggered)
+        }
+    }
+
+    @Test
+    fun startupFallbackPreservesPendingTimeAndPercentageSeeks() = runTest {
+        val replacement = StreamItem(url = "https://example.com/backup.mp4", addonName = "Addon", addonId = "addon")
+        for ((time, fraction) in listOf(45_000L to null, 0L to 0.6f)) {
+            val runtime = PlayerScreenRuntime(testPlayerScreenArgs().copy(
+                initialPositionMs = time,
+                initialProgressFraction = fraction,
+            )).apply { scope = backgroundScope }
+
+            runtime.switchToSource(replacement, saveForReuse = false, isStartupFallback = true)
+
+            assertEquals(replacement.url, runtime.activeSourceUrl)
+            assertEquals(time, runtime.activeInitialPositionMs)
+            assertEquals(fraction, runtime.activeInitialProgressFraction)
+        }
+    }
+
+    @Test
+    fun matchingSurfaceCanReportInitializationFailureBeforeControllerBinding() {
+        val runtime = PlayerScreenRuntime(testPlayerScreenArgs())
+        val url = runtime.activeSourceUrl
+        val attempt = runtime.activeSourceAttemptToken
+        val identity = runtime.activeSourceIdentityKey
+        assertTrue(runtime.acceptsSurfaceCallback(url, identity, attempt, requireController = false))
+        assertFalse(runtime.acceptsSurfaceCallback(url, identity, attempt, requireController = true))
+        runtime.beginSourceAttempt()
+        assertFalse(runtime.acceptsSurfaceCallback(url, identity, attempt, requireController = false))
+    }
+
+    @Test
+    fun torrentControllerMatchesOnlyTheCurrentResolvedSurface() {
+        val runtime = PlayerScreenRuntime(testPlayerScreenArgs())
+        runtime.activeTorrentInfoHash = "hash"
+        runtime.activeSourceUrl = "torrent://hash"
+        runtime.playerControllerSourceIdentityKey = runtime.activeSourceIdentityKey
+        runtime.playerControllerSourceAttemptToken = runtime.activeSourceAttemptToken
+        assertFalse(runtime.controllerMatchesSurface)
+        runtime.p2pResolvedSourceUrl = "http://localhost/video"
+        runtime.playerControllerSourceUrl = runtime.activeSourceUrl
+        assertFalse(runtime.controllerMatchesSurface)
+        runtime.playerControllerSourceUrl = runtime.p2pResolvedSourceUrl
+        assertTrue(runtime.controllerMatchesSurface)
+        runtime.beginSourceAttempt()
+        assertFalse(runtime.controllerMatchesSurface)
+    }
+
+    @Test
     fun controlsStartHidden() {
         assertFalse(PlayerScreenRuntime(testPlayerScreenArgs()).controlsVisible)
     }

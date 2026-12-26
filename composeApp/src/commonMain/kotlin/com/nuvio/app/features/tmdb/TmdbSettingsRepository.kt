@@ -33,6 +33,12 @@ object TmdbSettingsRepository {
         loadFromDisk()
     }
 
+    internal fun clearLocalState() {
+        hasLoaded = false
+        apiKey = ""
+        _uiState.value = TmdbSettings()
+    }
+
     fun onProfileChanged() {
         loadFromDisk()
     }

@@ -160,7 +160,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
 
     BindAutoSyncRuntimeEffects() // AutoSync hook
     val surfaceOwnsOverlay = platformPlayerSurfaceOwnsOverlay()
-    val playerSurfaceSourceUrl = if (isP2pPlaybackActive) p2pResolvedSourceUrl else activeSourceUrl
+    val playerSurfaceSourceUrl = surfaceSourceUrl
     val panelContent: @Composable () -> Unit = {
         Box(modifier = panelModifier) {
             RenderParty(
@@ -347,21 +347,14 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                         }
                     },
                     onControllerReady = { controller ->
-                        val currentSurfaceSourceUrl = if (activeTorrentInfoHash != null) {
-                            p2pResolvedSourceUrl
-                        } else {
-                            activeSourceUrl
-                        }
                         if (
                             !active.value ||
                             playbackKey != activePlaybackKey ||
-                            !isCurrentPlayerSurfaceAttempt(
-                                currentSurfaceSourceUrl = currentSurfaceSourceUrl,
-                                surfaceSourceUrl = playerSurfaceSourceUrl,
-                                currentSourceIdentityKey = activeSourceIdentityKey,
-                                surfaceSourceIdentityKey = playerSurfaceSourceIdentityKey,
-                                currentAttemptToken = activeSourceAttemptToken,
-                                surfaceAttemptToken = playerSurfaceAttemptToken,
+                            !acceptsSurfaceCallback(
+                                url = playerSurfaceSourceUrl,
+                                identity = playerSurfaceSourceIdentityKey,
+                                attempt = playerSurfaceAttemptToken,
+                                requireController = false,
                             )
                         ) return@PlatformPlayerSurface
                         playerController = controller
@@ -377,25 +370,15 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                         }
                     },
                     onSnapshot = { snapshot ->
-                        val currentSurfaceSourceUrl = if (activeTorrentInfoHash != null) {
-                            p2pResolvedSourceUrl
-                        } else {
-                            activeSourceUrl
-                        }
                         if (
                             !active.value ||
                             playbackKey != activePlaybackKey ||
-                            !isCurrentPlayerSurfaceAttempt(
-                                currentSurfaceSourceUrl = currentSurfaceSourceUrl,
-                                surfaceSourceUrl = playerSurfaceSourceUrl,
-                                currentSourceIdentityKey = activeSourceIdentityKey,
-                                surfaceSourceIdentityKey = playerSurfaceSourceIdentityKey,
-                                currentAttemptToken = activeSourceAttemptToken,
-                                surfaceAttemptToken = playerSurfaceAttemptToken,
-                            ) ||
-                            playerControllerSourceUrl != playerSurfaceSourceUrl ||
-                            playerControllerSourceIdentityKey != playerSurfaceSourceIdentityKey ||
-                            playerControllerSourceAttemptToken != playerSurfaceAttemptToken
+                            !acceptsSurfaceCallback(
+                                url = playerSurfaceSourceUrl,
+                                identity = playerSurfaceSourceIdentityKey,
+                                attempt = playerSurfaceAttemptToken,
+                                requireController = true,
+                            )
                         ) return@PlatformPlayerSurface
                         if (!updatePlaybackSnapshot(snapshot, playbackKey)) return@PlatformPlayerSurface
                         refreshAudioTracksIfChanged()
@@ -430,25 +413,15 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                     },
                     onSurfaceExit = { onPlayerSurfaceExit() },
                     onError = { message ->
-                        val currentSurfaceSourceUrl = if (activeTorrentInfoHash != null) {
-                            p2pResolvedSourceUrl
-                        } else {
-                            activeSourceUrl
-                        }
                         if (
                             !active.value ||
                             playbackKey != activePlaybackKey ||
-                            !isCurrentPlayerSurfaceAttempt(
-                                currentSurfaceSourceUrl = currentSurfaceSourceUrl,
-                                surfaceSourceUrl = playerSurfaceSourceUrl,
-                                currentSourceIdentityKey = activeSourceIdentityKey,
-                                surfaceSourceIdentityKey = playerSurfaceSourceIdentityKey,
-                                currentAttemptToken = activeSourceAttemptToken,
-                                surfaceAttemptToken = playerSurfaceAttemptToken,
-                            ) ||
-                            playerControllerSourceUrl != playerSurfaceSourceUrl ||
-                            playerControllerSourceIdentityKey != playerSurfaceSourceIdentityKey ||
-                            playerControllerSourceAttemptToken != playerSurfaceAttemptToken
+                            !acceptsSurfaceCallback(
+                                url = playerSurfaceSourceUrl,
+                                identity = playerSurfaceSourceIdentityKey,
+                                attempt = playerSurfaceAttemptToken,
+                                requireController = message == null,
+                            )
                         ) return@PlatformPlayerSurface
                         val rateLimited = isPlaybackRateLimitedMessage(message)
                         if (message != null && !rateLimited && tryRefreshExpiredLinkAfterError(message)) {

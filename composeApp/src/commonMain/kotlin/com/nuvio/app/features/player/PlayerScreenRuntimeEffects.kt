@@ -130,13 +130,8 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
         p2pResolvedSourceUrl,
     ) {
         errorMessage = null
-        val currentSurfaceSourceUrl = if (activeTorrentInfoHash != null) {
-            p2pResolvedSourceUrl
-        } else {
-            activeSourceUrl
-        }
         if (platformPlayerSurfaceOwnsOverlay() && playerController != null) {
-            playerControllerSourceUrl = currentSurfaceSourceUrl
+            playerControllerSourceUrl = surfaceSourceUrl
             playerControllerSourceIdentityKey = activeSourceIdentityKey
             playerControllerSourceAttemptToken = activeSourceAttemptToken
         } else {
@@ -335,8 +330,8 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
 
     LaunchedEffect(
         playerController,
-        playerControllerSourceUrl,
-        activeSourceUrl,
+        controllerMatchesSurface,
+        surfaceSourceUrl,
         title,
         activeStreamTitle,
         activeSeasonNumber,
@@ -346,11 +341,7 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
         background,
     ) {
         val controller = playerController ?: return@LaunchedEffect
-        if (
-            playerControllerSourceUrl != activeSourceUrl ||
-            playerControllerSourceIdentityKey != activeSourceIdentityKey ||
-            playerControllerSourceAttemptToken != activeSourceAttemptToken
-        ) return@LaunchedEffect
+        if (!controllerMatchesSurface) return@LaunchedEffect
         controller.updateNowPlayingMetadata(buildNowPlayingInfo())
     }
 
@@ -373,8 +364,8 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
         fetchAddonSubtitlesForActiveItem()
     }
 
-    LaunchedEffect(playerController, playerControllerSourceUrl, activeSourceUrl, preferredAudioLanguageTargets) {
-        if (playerControllerSourceUrl == activeSourceUrl) {
+    LaunchedEffect(playerController, controllerMatchesSurface, surfaceSourceUrl, preferredAudioLanguageTargets) {
+        if (controllerMatchesSurface) {
             applyPreferredAudioTrack(preferredAudioLanguageTargets)
         }
     }
@@ -390,7 +381,7 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
         }
     }
 
-    LaunchedEffect(playbackSnapshot.isLoading, playerController, playerControllerSourceUrl, activeSourceUrl) {
+    LaunchedEffect(playbackSnapshot.isLoading, playerController, controllerMatchesSurface, surfaceSourceUrl) {
         if (!playbackSnapshot.isLoading) loadChaptersIfNeeded()
     }
 
@@ -441,7 +432,7 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
 
     LaunchedEffect(
         playerController,
-        playerControllerSourceUrl,
+        controllerMatchesSurface,
         playbackSnapshot.isLoading,
         playbackSnapshot.durationMs,
         activeInitialPositionMs,
@@ -449,11 +440,7 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
         initialSeekApplied,
     ) {
         val controller = playerController ?: return@LaunchedEffect
-        if (
-            playerControllerSourceUrl != activeSourceUrl ||
-            playerControllerSourceIdentityKey != activeSourceIdentityKey ||
-            playerControllerSourceAttemptToken != activeSourceAttemptToken
-        ) return@LaunchedEffect
+        if (!controllerMatchesSurface) return@LaunchedEffect
         if (initialSeekApplied || playbackSnapshot.isLoading) return@LaunchedEffect
         if (isPartySynced && PartyRepository.playback.value != null) {
             initialSeekApplied = true
@@ -825,7 +812,7 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         }
         val controller = playerController
         if (current != null && controller != null &&
-            playerControllerSourceUrl == activeSourceUrl &&
+            controllerMatchesSurface &&
             playerSettingsUiState.skipIntroEnabled && playbackSnapshot.isPlaying &&
             !isScrubbingTimeline && initialSeekApplied && !isPartyControlLocked &&
             current.shouldAutoSkip(playerSettingsUiState.autoSkipSegmentTypes) &&
