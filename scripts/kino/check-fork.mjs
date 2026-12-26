@@ -10,9 +10,9 @@ const DECLARATION =
   /^(?:(?:internal|private|public|suspend|inline|open|abstract|data|enum|sealed|value)\s+)*(expect|actual)\s+(?:(?:internal|suspend|inline|open|abstract|data|enum|sealed|value|const)\s+)*(?:fun|val|var|class|object|interface|typealias)\s+(?:<[^>]*>\s*)?(?:[\w<>?.]+\.)?(\w+)/gm;
 
 const TARGETS = {
-  desktop: ["desktopMain"],
-  "android full": ["androidMain", "androidFull", "fullCommonMain"],
-  "android playstore": ["androidMain", "androidPlaystore"],
+  desktop: ["desktopMain", "jvmSharedMain"],
+  "android full": ["androidMain", "jvmSharedMain", "androidFull", "fullCommonMain"],
+  "android playstore": ["androidMain", "jvmSharedMain", "androidPlaystore"],
   "ios full": ["iosMain", "iosFull", "fullCommonMain"],
   "ios app store": ["iosMain", "iosAppStore"],
 };
@@ -74,6 +74,29 @@ export function actualProblems(sources, targets = TARGETS) {
   });
 }
 
+export function accountStorageProblems(sources) {
+  const storage = (platform, file) =>
+    sources.get(`composeApp/src/${platform}/kotlin/com/nuvio/app/core/storage/${file}.kt`) ?? "";
+  const shared = storage("jvmSharedMain", "AccountPreferences");
+  const problems = [];
+  for (const platform of ["desktop", "android"]) {
+    const sourceSet = `${platform}Main`;
+    const cleaner = storage(sourceSet, `PlatformLocalAccountDataCleaner.${platform}`);
+    const wiped = cleaner.includes("accountPreferenceNames") ? shared + cleaner : cleaner;
+    const calls = platform === "desktop" ? /DesktopPreferences\.\w+\(\s*("[^"]+"|\w+)/g : /getSharedPreferences\(\s*("[^"]+"|\w+)/g;
+    for (const [file, source] of sources) {
+      if (!file.startsWith(`composeApp/src/${sourceSet}/`) || !source.includes("ProfileScopedKey.of(")) continue;
+      const names = new Map([...source.matchAll(/const val (\w+)\s*=\s*("[^"]+")/g)].map(([, key, value]) => [key, value]));
+      const args = new Set([...source.matchAll(calls)].map(([, arg]) => arg));
+      for (const arg of args) {
+        const name = names.get(arg) ?? (arg.startsWith('"') ? arg : null);
+        if (name && !wiped.includes(name)) problems.push(`${file}: sign-out does not clear ${name}`);
+      }
+    }
+  }
+  return problems;
+}
+
 function trackedSources() {
   const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "-z"], {
     encoding: "utf8",
@@ -95,6 +118,7 @@ function main() {
     absent: absentProblems(manifest.absent, sources),
     features: featureProblems(manifest.features, sources),
     actuals: actualProblems(sources),
+    storage: accountStorageProblems(sources),
   };
   for (const [group, problems] of Object.entries(groups)) {
     console.log(`${group}: ${problems.length === 0 ? "ok" : `${problems.length} problems`}`);

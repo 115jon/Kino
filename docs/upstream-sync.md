@@ -55,11 +55,14 @@ If the gap is large, merge in stages at the upstream commits that split big file
 
 ## Checks
 
+Run Gradle with JDK 21 for Android host tests. Use the upstream commit from the merge's second parent for the
+symbol check, even if the remote branch has advanced since then.
+
 ```
 node --test scripts/versioning.test.mjs scripts/kino/*.test.mjs
 node scripts/kino/rebrand.mjs --check
 node scripts/kino/check-fork.mjs
-node scripts/kino/fork-symbols.mjs kino/pre-sync-<date> origin/cmp-rewrite
+node scripts/kino/fork-symbols.mjs kino/pre-sync-<date> <merge-sha>^2
 node scripts/verify-release-state.mjs --platform=android --baseline-ref=kino/pre-sync-<date>
 node scripts/verify-release-state.mjs --platform=desktop --baseline-ref=kino/pre-sync-<date>
 node scripts/verify-release-state.mjs --platform=ios --baseline-ref=kino/pre-sync-<date>
@@ -73,7 +76,7 @@ node scripts/verify-release-state.mjs --platform=ios --baseline-ref=kino/pre-syn
 | Script             | What it proves                                                                                   |
 | ------------------ | ------------------------------------------------------------------------------------------------ |
 | `rebrand.mjs`      | Strings say Kino, and files we deleted stay deleted.                                             |
-| `check-fork.mjs`   | Ids, updater, release tracks and policy are ours, Sentry is gone, each Kino feature is still called, and every `expect` has an actual on every target. Reads `fork-manifest.json`. |
+| `check-fork.mjs`   | Checks identity, updater, release tracks, policy, Sentry removal, feature references, platform actuals and profile preference cleanup. Reads `fork-manifest.json`. |
 | `fork-symbols.mjs` | No Kino function or type lost its last caller in the merge. This finds features that still compile but no longer show up. |
 
 A new Kino feature gets a line in `scripts/kino/fork-manifest.json` in the same pull request.
@@ -144,12 +147,13 @@ Add no content sources, addons or keys.
 - Gradle fails without `local.properties`. An empty file is enough.
 - `compileSdk` can name a minor platform such as `android-37.1`. If the SDK folder is read-only, point `ANDROID_HOME`
   at a writable one that has it.
-- The Android host tests need Java 21, because Robolectric refuses SDK 36 on 17. No workflow runs them, so a stale
-  constructor call in a test stays hidden until someone does.
+- Platform Checks runs the full Android host suite on JDK 21. Robolectric refuses SDK 36 on 17. Test the Play Store
+  distribution in a separate Gradle invocation because the selected sources differ.
 - `compileWindowsMediaSession` only exists on Windows. Excluding it on Linux fails the build.
 - Every new `expect` needs a desktop actual. Upstream never adds one.
-- Every new store with account data needs a line in `PlatformLocalAccountDataCleaner.desktop.kt`, or signing out on
-  desktop leaves it behind.
+- Add shared Android and desktop account preference names in `jvmSharedMain` under `core/storage/AccountPreferences.kt`.
+  Each platform cleaner also lists its own stores. Reset cached data on sign-out and test switching between two
+  accounts with the same profile number. Keep installation identity and diagnostics preferences intact.
 - Upstream's baseline profile module targets upstream's id and pulls in Sentry rules. Keep our ids in
   `androidApp/build.gradle.kts` and `BaselineProfileGenerator.kt`.
 
@@ -157,6 +161,8 @@ Add no content sources, addons or keys.
 
 - `PlaybackStateBridge` publishes the position separately so the player does not recompose on every tick.
   `playbackSnapshot` must still hold the real position: skip intro, next episode, retry and swipe to seek read it.
+- Match player callbacks against the current surface URL, identity and attempt. A torrent's resolved URL differs
+  from its launch URL. Initialization errors can arrive before a controller binds. Only Android can switch engines.
 - Upstream tests that expect the paid-member lock on themes are rewritten here, because Kino unlocks it.
 - Upstream's settings pages move often. Rows we add there are the first to disappear. Compare the settings on desktop
   and Android with the previous release, and look at them in the running app: two sidebar entries once had the same

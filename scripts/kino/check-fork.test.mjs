@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { absentProblems, actualProblems, featureProblems, identityProblems } from "./check-fork.mjs";
+import { absentProblems, accountStorageProblems, actualProblems, featureProblems, identityProblems } from "./check-fork.mjs";
 
 const files = (entries) => new Map(Object.entries(entries));
 
@@ -59,4 +59,30 @@ test("finds missing and stale actuals", () => {
     "desktop: no actual for app.Two",
     "desktop: composeApp/src/desktopMain/a.kt has an actual app.Three nobody expects",
   ]);
+});
+
+test("JVM actuals are available to both Android variants and desktop only", () => {
+  const sources = files({
+    "composeApp/src/commonMain/a.kt": "package app\nexpect object Store",
+    "composeApp/src/jvmSharedMain/a.kt": "package app\nactual object Store",
+  });
+  assert.deepEqual(actualProblems(sources), ["ios full: no actual for app.Store", "ios app store: no actual for app.Store"]);
+});
+
+test("profile preferences must be cleared on every platform that uses them", () => {
+  const path = "kotlin/com/nuvio/app/core/storage";
+  const sources = files({
+    [`composeApp/src/jvmSharedMain/${path}/AccountPreferences.kt`]: 'val accountPreferenceNames = listOf("history")',
+    [`composeApp/src/desktopMain/${path}/PlatformLocalAccountDataCleaner.desktop.kt`]: "accountPreferenceNames",
+    "composeApp/src/desktopMain/history.kt":
+      'const val name = "history"\nDesktopPreferences.getString(name, ProfileScopedKey.of(key))',
+    "composeApp/src/androidMain/history.kt":
+      'context.getSharedPreferences("history", 0).getString(ProfileScopedKey.of(key), null)',
+    "composeApp/src/desktopMain/device.kt": 'DesktopPreferences.getString("device", key)',
+  });
+  assert.deepEqual(accountStorageProblems(sources), [
+    'composeApp/src/androidMain/history.kt: sign-out does not clear "history"',
+  ]);
+  sources.set(`composeApp/src/androidMain/${path}/PlatformLocalAccountDataCleaner.android.kt`, "accountPreferenceNames");
+  assert.deepEqual(accountStorageProblems(sources), []);
 });

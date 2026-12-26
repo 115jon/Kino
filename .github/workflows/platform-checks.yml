@@ -16,6 +16,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   changes:
@@ -38,9 +39,14 @@ jobs:
             android:
               - 'androidApp/**'
               - 'composeApp/src/androidMain/**'
+              - 'composeApp/src/androidHostTest/**'
+              - 'composeApp/src/androidFullHostTest/**'
               - 'composeApp/src/androidFull/**'
               - 'composeApp/src/androidPlaystore/**'
               - 'composeApp/src/commonMain/**'
+              - 'composeApp/src/commonTest/**'
+              - 'composeApp/src/jvmSharedMain/**'
+              - '.github/workflows/platform-checks.yml'
               - 'composeApp/src/fullCommonMain/**'
               - 'composeApp/build.gradle.kts'
               - 'gradle/**'
@@ -52,6 +58,9 @@ jobs:
               - 'composeApp/src/desktopMain/**'
               - 'composeApp/src/desktopTest/**'
               - 'composeApp/src/commonMain/**'
+              - 'composeApp/src/commonTest/**'
+              - 'composeApp/src/jvmSharedMain/**'
+              - '.github/workflows/platform-checks.yml'
               - 'composeApp/build.gradle.kts'
               - 'desktop/**'
               - 'gradle/**'
@@ -84,13 +93,15 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       - name: Configure empty local properties
         run: printf '' > local.properties
 
-      - name: Validate Android compilation
-        run: ./gradlew --no-daemon -Pkino.release.platform=android :androidApp:assembleFullDebug
+      - name: Run Android host tests and build the full debug APK
+        run: >-
+          ./gradlew --no-daemon -Pkino.release.platform=android -Pnuvio.android.distribution=full
+          :composeApp:testAndroidHostTest :androidApp:assembleFullDebug
 
   desktop:
     needs: changes
