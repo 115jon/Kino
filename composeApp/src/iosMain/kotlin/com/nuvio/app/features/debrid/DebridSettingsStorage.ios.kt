@@ -48,6 +48,9 @@ actual object DebridSettingsStorage {
             formatServerResultsKey,
         ) + DebridProviders.all().map { providerApiKeyKey(it.id) }
 
+    internal fun baseKeys(): List<String> =
+        syncKeys() + DebridProviders.all().map { pendingDeviceAuthorizationKey(it.id) }
+
     actual fun loadEnabled(): Boolean? = loadBoolean(enabledKey)
 
     actual fun saveEnabled(enabled: Boolean) {
