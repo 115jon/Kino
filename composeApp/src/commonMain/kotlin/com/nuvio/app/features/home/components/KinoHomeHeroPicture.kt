@@ -52,7 +52,7 @@ internal fun KinoHeroPicture(
                 .pointerInput(Unit) { detectTapGestures { open?.invoke() } }
                 .drawWithContent {
                     drawContent()
-                    drawStartFade(ground, size.width * PictureSideFade)
+                    drawStartFade(ground, size.width * PictureSideFade, 0f)
                     drawRect(
                         Brush.verticalGradient(
                             1f - PictureBottomFade to ground.copy(alpha = 0f),
@@ -87,12 +87,12 @@ internal fun KinoHeroPicture(
     }
 }
 
-internal fun DrawScope.drawStartFade(color: Color, length: Float) {
+internal fun DrawScope.drawStartFade(color: Color, length: Float, solidWidth: Float) {
     val rtl = layoutDirection == LayoutDirection.Rtl
     drawRect(
         Brush.horizontalGradient(
             colors = listOf(color, color.copy(alpha = 0f)),
-            startX = if (rtl) size.width else 0f,
+            startX = if (rtl) size.width - solidWidth else solidWidth,
             endX = if (rtl) size.width - length else length,
         ),
     )

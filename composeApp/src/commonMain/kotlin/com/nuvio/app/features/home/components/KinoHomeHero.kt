@@ -68,8 +68,8 @@ import org.jetbrains.compose.resources.stringResource
 private const val HeroAdvanceMillis = 8_000L
 internal const val HeroFadeMillis = 220
 private const val PictureAspect = 2.67f
-private const val TextScrimAlpha = 0.60f
-private val TextScrimWidth = 720.dp
+internal const val HeroTextScrimAlpha = 0.82f
+private val TextFadeWidth = 240.dp
 private val TextMaxWidth = 520.dp
 private val HeroBottomInset = 28.dp
 private val HeroShelfGap = 24.dp
@@ -164,7 +164,10 @@ private fun KinoHomeHeroFrame(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .drawBehind { drawStartFade(ground.copy(alpha = TextScrimAlpha), TextScrimWidth.toPx()) },
+                .drawBehind {
+                    val textEnd = (gutter + TextMaxWidth).toPx()
+                    drawStartFade(ground.copy(alpha = HeroTextScrimAlpha), textEnd + TextFadeWidth.toPx(), textEnd)
+                },
         )
         KinoHeroDetails(
             state = state,

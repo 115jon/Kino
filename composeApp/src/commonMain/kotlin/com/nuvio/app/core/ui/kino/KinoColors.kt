@@ -57,6 +57,7 @@ internal fun readableOn(accent: Color): Color = when {
 }
 
 internal fun ThemeColorPalette.withReadableAccents(): ThemeColorPalette = copy(
+    focusRing = focusRing.lightenedForContrast(backgroundCard, 3f),
     onSecondary = readableOn(secondary),
     onSecondaryVariant = readableOn(secondaryVariant),
 )

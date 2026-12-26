@@ -27,7 +27,7 @@ Neutrals and accents stay as they are. We only add missing roles and repair cont
 | hoverFill | textPrimary 10% | textPrimary 8% | over the resting fill |
 | pressedFill | textPrimary 16% | textPrimary 14% | |
 | selectedFill | accent 18% | accent 18% | selected text is textPrimary, never textMuted |
-| focusRing (now `palette.focusRing`) | per theme, all 4.06 or better on ground | accent | 2 dp, 3 dp on posters |
+| focusRing (now `palette.focusRing`) | at least 3:1 against ground and card surfaces, including custom themes | accent | 2 dp, 3 dp on posters |
 | detailGround | ground at 89% | ground at 89% | behind detail sections, over artwork |
 | accentText | accent, lightened to 4.5:1 on surface | accent (already darkened by `toLightPalette`) | links, active icon |
 
@@ -156,7 +156,7 @@ Hero, example at 1600x1000 (content 1360 x 978, hero 450):
 
 1. **Frame:** full content width, square corners, height from section 7. The next shelf starts 24 dp below.
 2. **Picture:** aligned to the right edge, width = min(content width, 2.67 x hero height), cropped, existing focus point logic. No parallax, no 1.14 zoom.
-3. **Scrims, using ground:** from the left edge of the picture, 100% to 0% over 45% of its width; from the bottom, 0% to 100% over the lowest 35%. The text also gets ground at 60% fading to 0% from the content's left edge to 720 dp.
+3. **Scrims, using ground:** from the left edge of the picture, 100% to 0% over 45% of its width; from the bottom, 0% to 100% over the lowest 35%. Behind the text, keep the background at 82% opacity through the gutter and the 520 dp text column, then fade to transparent over 240 dp.
 4. **Text block:** left at the gutter, bottom 28 dp above the hero's end, at most 520 dp wide. From top to bottom:
    - logo, box 340 x 88, bottom-left; without a logo, the title in displaySmall, 2 lines at most
    - 14 dp, the meta rows (`HomeHeroMetaRows`, unchanged)

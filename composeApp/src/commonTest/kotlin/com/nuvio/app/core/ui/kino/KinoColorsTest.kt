@@ -8,6 +8,7 @@ import com.nuvio.app.core.ui.NuvioColorTokens
 import com.nuvio.app.core.ui.contrastAgainst
 import com.nuvio.app.core.ui.defaultNuvioThemeTokens
 import com.nuvio.app.core.ui.resolveNuvioPalette
+import com.nuvio.app.features.home.components.HeroTextScrimAlpha
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -18,6 +19,20 @@ class KinoColorsTest {
             val palette = resolveNuvioPalette(theme, CustomThemeColors.Default, darkTheme = true)
             assertReadable(palette.onSecondary, palette.secondary, "$theme accent")
             assertReadable(palette.onSecondaryVariant, palette.secondaryVariant, "$theme variant")
+        }
+    }
+
+    @Test
+    fun focusRingsStandOutOnEverySurfaceEvenWithBlackAccents() {
+        for (dark in listOf(true, false)) {
+            for (rgb in listOf(0, 0x101010, 0x123456, 0x820046, 0xffffff)) {
+                val palette = resolveNuvioPalette(AppTheme.CUSTOM, CustomThemeColors.solid(rgb), dark)
+                val colors = defaultNuvioThemeTokens(palette, false, null, dark).colors
+                for (ground in listOf(colors.background, colors.surface, colors.surfaceCard)) {
+                    assertTrue(colors.focusRing.contrastAgainst(ground) >= 3f)
+                    assertTrue(kinoColors(colors, dark).focusRing.contrastAgainst(ground) >= 3f)
+                }
+            }
         }
     }
 
@@ -36,6 +51,16 @@ class KinoColorsTest {
             val ground = kinoColors(colors, dark).detailGround
             listOf(Color.White, Color.Black).forEach { artwork ->
                 assertReadable(colors.textMuted, ground.compositeOver(artwork), "$name over $artwork")
+            }
+        }
+    }
+
+    @Test
+    fun heroSynopsisRemainsReadableAcrossTheTextColumn() {
+        forEveryTheme { name, colors, _ ->
+            val scrim = colors.background.copy(alpha = HeroTextScrimAlpha)
+            for (artwork in listOf(Color.White, Color.Black)) {
+                assertReadable(colors.textSecondary, scrim.compositeOver(artwork), "$name over $artwork")
             }
         }
     }
