@@ -9,10 +9,10 @@ import com.nuvio.app.features.player.skip.SkipInterval
  */
 internal suspend fun PlayerScreenRuntime.loadChaptersIfNeeded() {
     val controller = playerController ?: return
-    val sourceUrl = activeSourceUrl
-    if (playerControllerSourceUrl != sourceUrl || chaptersLoadedForSourceUrl == sourceUrl) return
+    val sourceUrl = surfaceSourceUrl ?: return
+    if (!controllerMatchesSurface || chaptersLoadedForSourceUrl == sourceUrl) return
     val loaded = PlayerChapters.normalize(controller.getChapters())
-    if (activeSourceUrl != sourceUrl || playerController !== controller) return
+    if (!controllerMatchesSurface || surfaceSourceUrl != sourceUrl || playerController !== controller) return
     chaptersLoadedForSourceUrl = sourceUrl
     chapters = if (playerSettingsUiState.androidExoChaptersEnabled) loaded else emptyList()
     onChaptersLoaded(loaded)
